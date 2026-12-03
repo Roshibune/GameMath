@@ -3,7 +3,7 @@
   "operation": "multiplication",
   "difficulty": "easy",
   "question_type": "multiple_choice",
-  "is_active": false,
+  "is_active": true,
   "prompt": "Na estante há 4 prateleiras, e cada prateleira tem 5 livros. Quantos livros há na estante?",
   "explanation": "4 prateleiras com 5 livros cada: 4 × 5 = 20 livros.",
   "content": {

@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000021",
+  "operation": "multiplication",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Cada cartela tem 15 figurinhas. Quantas figurinhas há em 3 cartelas?",
+  "explanation": "3 cartelas com 15 figurinhas em cada: 3 × 15 = 45 figurinhas.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 3,
+      "per_group": 15
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "42"
+      },
+      {
+        "id": "b",
+        "text": "18"
+      },
+      {
+        "id": "c",
+        "text": "60"
+      },
+      {
+        "id": "d",
+        "text": "45"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "d",
+    "check": {
+      "a": 3,
+      "b": 15,
+      "op": "*"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Faltou uma figurinha em cada cartela. Conte cartela por cartela.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "b": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 3 + 15. Multiplicar é juntar 3 grupos de 15 figurinhas.",
+          "animation": "merge_blocks"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou uma cartela a mais. São só 3 cartelas.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

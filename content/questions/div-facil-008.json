@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000111",
+  "operation": "division",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Caio guardou 24 bolinhas de gude em 3 potes, com a mesma quantidade em cada um. Quantas bolinhas há em cada pote?",
+  "explanation": "Repartindo 24 bolinhas de gude em 3 potes iguais, cada pote fica com 8 bolinhas de gude, porque 24 ÷ 3 = 8.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 3,
+      "per_group": 8,
+      "total": 24
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "21"
+      },
+      {
+        "id": "b",
+        "text": "9"
+      },
+      {
+        "id": "c",
+        "text": "8"
+      },
+      {
+        "id": "d",
+        "text": "3"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "c",
+    "check": {
+      "a": 24,
+      "b": 3,
+      "op": "/"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (24 - 3 = 21). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "b": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 3 × 9 = 27, e não 24.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 3 é o número de potes. Falta descobrir quantas bolinhas de gude vão em cada pote.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

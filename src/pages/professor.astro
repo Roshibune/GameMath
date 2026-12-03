@@ -24,6 +24,15 @@ import Layout from "../layouts/Layout.astro";
       </section>
 
       <section class="prof-card">
+        <h2>Perguntas da turma</h2>
+        <p class="prof-mut">
+          Cadastre perguntas, ative ou desative perguntas para as próximas partidas
+          e veja o banco oficial do GameMath.
+        </p>
+        <a href="/professor/perguntas" class="prof-link">Gerenciar perguntas</a>
+      </section>
+
+      <section class="prof-card">
         <h2>Desempenho da turma</h2>
         <div id="prof-resumo" class="prof-stats"></div>
       </section>
@@ -356,6 +365,24 @@ import Layout from "../layouts/Layout.astro";
   .prof button:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+  }
+
+  .prof-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0.65rem 1rem;
+    border: 2px solid var(--gm-primary, #3158c9);
+    border-radius: 0.7rem;
+    background: var(--gm-primary, #3158c9);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .prof-link:hover {
+    background: var(--gm-primary-hover, #2445a8);
+    color: #ffffff;
   }
 
   .prof-top {

@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000115",
+  "operation": "division",
+  "difficulty": "medium",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "O feirante repartiu 63 laranjas igualmente em 9 sacolas. Quantas laranjas foram em cada sacola?",
+  "explanation": "Repartindo 63 laranjas em 9 sacolas iguais, cada sacola fica com 7 laranjas, porque 63 ÷ 9 = 7.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 9,
+      "per_group": 7,
+      "total": 63
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "7"
+      },
+      {
+        "id": "b",
+        "text": "8"
+      },
+      {
+        "id": "c",
+        "text": "54"
+      },
+      {
+        "id": "d",
+        "text": "9"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 63,
+      "b": 9,
+      "op": "/"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 9 × 8 = 72, e não 63.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (63 - 9 = 54). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 9 é o número de sacolas. Falta descobrir quantas laranjas vão em cada sacola.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000109",
+  "operation": "division",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Quatro irmãos vão dividir 20 figurinhas igualmente. Quantas figurinhas cada irmão recebe?",
+  "explanation": "Repartindo 20 figurinhas em 4 irmãos iguais, cada irmão fica com 5 figurinhas, porque 20 ÷ 4 = 5.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 4,
+      "per_group": 5,
+      "total": 20
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "80"
+      },
+      {
+        "id": "b",
+        "text": "4"
+      },
+      {
+        "id": "c",
+        "text": "5"
+      },
+      {
+        "id": "d",
+        "text": "16"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "c",
+    "check": {
+      "a": 20,
+      "b": 4,
+      "op": "/"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "multiplied_instead_of_divided",
+        "feedback": {
+          "message": "Você multiplicou (20 × 4 = 80). Dividir é repartir 20 em grupos iguais.",
+          "animation": "regroup"
+        }
+      },
+      "b": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 4 é o número de irmãos. Falta descobrir quantas figurinhas vão em cada irmão.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (20 - 4 = 16). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

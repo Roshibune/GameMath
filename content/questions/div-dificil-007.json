@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000123",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Uma aula de 60 minutos foi dividida em 4 atividades com o mesmo tempo. Quantos minutos dura cada atividade?",
+  "explanation": "Repartindo 60 minutos em 4 atividades iguais, cada atividade fica com 15 minutos, porque 60 ÷ 4 = 15.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 4,
+      "per_group": 15,
+      "total": 60
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "56"
+      },
+      {
+        "id": "b",
+        "text": "240"
+      },
+      {
+        "id": "c",
+        "text": "4"
+      },
+      {
+        "id": "d",
+        "text": "15"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "d",
+    "check": {
+      "a": 60,
+      "b": 4,
+      "op": "/"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (60 - 4 = 56). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "b": {
+        "error_type": "multiplied_instead_of_divided",
+        "feedback": {
+          "message": "Você multiplicou (60 × 4 = 240). Dividir é repartir 60 em grupos iguais.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 4 é o número de atividades. Falta descobrir quantos minutos vão em cada atividade.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

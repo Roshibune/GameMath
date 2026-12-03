@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000022",
+  "operation": "multiplication",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Para a festa, Lia comprou 5 pacotes com 13 balões em cada um. Quantos balões ela comprou?",
+  "explanation": "5 pacotes com 13 balões em cada: 5 × 13 = 65 balões.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 5,
+      "per_group": 13
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "65"
+      },
+      {
+        "id": "b",
+        "text": "60"
+      },
+      {
+        "id": "c",
+        "text": "78"
+      },
+      {
+        "id": "d",
+        "text": "18"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 5,
+      "b": 13,
+      "op": "*"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Faltou um balão em cada pacote. Conte pacote por pacote.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um pacote a mais. São só 5 pacotes.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 5 + 13. Multiplicar é juntar 5 grupos de 13 balões.",
+          "animation": "merge_blocks"
+        }
+      }
+    }
+  }
+}

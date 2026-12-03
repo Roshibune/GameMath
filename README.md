@@ -67,6 +67,20 @@ Use **Sair da conta** ao terminar, especialmente em um dispositivo compartilhado
 2. Entre com o e-mail e a senha cadastrados. Para criar uma conta, escolha **Criar conta** e informe também o código convite recebido.
 3. No painel do professor, consulte o código de vínculo e compartilhe-o com os alunos.
 4. Acompanhe os alunos vinculados e os resultados das partidas exibidos no painel.
+5. Em **Gerenciar perguntas**, cadastre perguntas para a sua turma: operação, dificuldade, enunciado, a conta, as alternativas (com a correta marcada), uma mensagem para cada alternativa errada e a explicação. O botão **Sugerir alternativas erradas** monta distratores a partir da conta.
+6. Uma pergunta só entra nas partidas depois de **ativada**, e o sistema confere enunciado, alternativas, gabarito e mensagens antes de ativar. Perguntas criadas por você aparecem apenas para os seus alunos.
+7. Para tirar uma pergunta das próximas partidas, use **Desativar**. Perguntas que já apareceram em partidas ficam guardadas no histórico e não podem ser alteradas nem excluídas; use **Duplicar** para criar uma versão nova.
+
+## Conteúdo para estudar
+
+A página **Aprender** (`/conteudo`) traz explicações curtas de multiplicação e divisão nos níveis fácil, médio e difícil, com exemplos em blocos. A tela "Antes de jogar" mostra um resumo do mesmo conteúdo.
+
+## Banco de questões oficial (para a equipe)
+
+As questões oficiais ficam em `content/questions/*.json` (uma por arquivo, nome no padrão `mult-facil-001.json`). As regras de validação ficam em `supabase/functions/_shared/question-rules.js` e são as mesmas usadas no painel do professor.
+
+- `npm run questions:validate` confere todos os arquivos e mostra quantas questões ativas há em cada uma das 6 categorias.
+- `npm run questions:build` gera `supabase/seeds/questions.sql`. Ele não gera nada se alguma questão tiver erro ou se alguma categoria tiver menos de 5 questões ativas (cada partida usa 5).
 
 ## Sobre o MVP
 

@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000011",
+  "operation": "multiplication",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Na janela há 5 vasos, e cada vaso tem 5 flores. Quantas flores há na janela?",
+  "explanation": "5 vasos com 5 flores em cada: 5 × 5 = 25 flores.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 5,
+      "per_group": 5
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "25"
+      },
+      {
+        "id": "b",
+        "text": "30"
+      },
+      {
+        "id": "c",
+        "text": "10"
+      },
+      {
+        "id": "d",
+        "text": "20"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 5,
+      "b": 5,
+      "op": "*"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um vaso a mais. São só 5 vasos.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 5 + 5. Multiplicar é juntar 5 grupos de 5 flores.",
+          "animation": "merge_blocks"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Faltou uma flor em cada vaso. Conte vaso por vaso.",
+          "animation": "extra_item_each_group"
+        }
+      }
+    }
+  }
+}

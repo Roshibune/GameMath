@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000112",
+  "operation": "division",
+  "difficulty": "medium",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "As férias duraram 42 dias. Uma semana tem 7 dias. Quantas semanas duraram as férias?",
+  "explanation": "Formando grupos de 7 com 42 dias, temos 6 semanas, porque 42 ÷ 7 = 6.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 6,
+      "per_group": 7,
+      "total": 42
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "6"
+      },
+      {
+        "id": "b",
+        "text": "35"
+      },
+      {
+        "id": "c",
+        "text": "7"
+      },
+      {
+        "id": "d",
+        "text": "5"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 42,
+      "b": 7,
+      "op": "/"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (42 - 7 = 35). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 7 é quantos dias vão em cada semana. Queremos saber quantas semanas dá para formar.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 7 × 5 = 35, e não 42.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}
