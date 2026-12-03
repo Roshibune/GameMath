@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000014",
+  "operation": "multiplication",
+  "difficulty": "medium",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Na cozinha há 6 caixas com 6 ovos em cada uma. Quantos ovos há ao todo?",
+  "explanation": "6 caixas com 6 ovos em cada: 6 × 6 = 36 ovos.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 6,
+      "per_group": 6
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "36"
+      },
+      {
+        "id": "b",
+        "text": "12"
+      },
+      {
+        "id": "c",
+        "text": "42"
+      },
+      {
+        "id": "d",
+        "text": "30"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 6,
+      "b": 6,
+      "op": "*"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 6 + 6. Multiplicar é juntar 6 grupos de 6 ovos.",
+          "animation": "merge_blocks"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um ovo a mais em cada caixa. Conte de novo!",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou uma caixa a menos. São 6 caixas.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

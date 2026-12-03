@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000121",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Para o passeio, 90 alunos vão em 6 ônibus, com o mesmo número de alunos em cada. Quantos alunos vão em cada ônibus?",
+  "explanation": "Repartindo 90 alunos em 6 ônibus iguais, cada ônibus fica com 15 alunos, porque 90 ÷ 6 = 15.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 6,
+      "per_group": 15,
+      "total": 90
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "16"
+      },
+      {
+        "id": "b",
+        "text": "15"
+      },
+      {
+        "id": "c",
+        "text": "84"
+      },
+      {
+        "id": "d",
+        "text": "6"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "b",
+    "check": {
+      "a": 90,
+      "b": 6,
+      "op": "/"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 6 × 16 = 96, e não 90.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (90 - 6 = 84). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 6 é o número de ônibus. Falta descobrir quantos alunos vão em cada ônibus.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

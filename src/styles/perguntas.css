@@ -1,0 +1,422 @@
+/* Área de perguntas do professor (/professor/perguntas).
+   Responsável: Integrante 4. Segue o visual do painel do professor e funciona
+   em tela pequena (Chromebook) e só com teclado. */
+
+.perg {
+  max-width: 64rem;
+}
+
+.perg h1 {
+  margin: 0 0 0.25rem;
+}
+
+.perg h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.perg h2:focus {
+  outline: none;
+}
+
+.perg-mut {
+  margin: 0.25rem 0;
+  color: var(--gm-muted);
+  font-size: 0.95rem;
+}
+
+.perg-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.perg-card {
+  margin-bottom: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--gm-border);
+  border-radius: 1rem;
+  background: #f8faff;
+}
+
+/* Botões: principal azul, secundário branco */
+.perg button {
+  min-height: var(--gm-tap-size);
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--gm-primary);
+  border-radius: 0.7rem;
+  background: var(--gm-primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.perg button:hover:not(:disabled) {
+  border-color: var(--gm-primary-hover);
+  background: var(--gm-primary-hover);
+}
+
+.perg button.perg-sec,
+.perg-link-sec {
+  border: 2px solid var(--gm-border);
+  background: #ffffff;
+  color: var(--gm-text);
+}
+
+.perg button.perg-sec:hover:not(:disabled),
+.perg-link-sec:hover {
+  border-color: var(--gm-primary);
+  background: #edf2ff;
+}
+
+.perg-link-sec {
+  display: inline-flex;
+  min-height: var(--gm-tap-size);
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-radius: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Resumo por categoria */
+.perg-resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.perg-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border: 1px solid var(--gm-border);
+  border-left: 5px solid #15803d;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.perg-stat[data-ok="false"] {
+  border-left-color: #b91c1c;
+  background: #fff7f7;
+}
+
+.perg-stat b {
+  color: var(--gm-primary-hover);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.perg-stat span {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.perg-stat small {
+  color: var(--gm-muted);
+  font-size: 0.8rem;
+}
+
+/* Formulário */
+#perg-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.perg-linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.perg-campo {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.perg-campo > span,
+.perg legend,
+.perg-opcao-texto > span {
+  color: var(--gm-text);
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.perg textarea,
+.perg input[type="text"],
+.perg input[type="number"],
+.perg select {
+  width: 100%;
+  font-size: 1rem;
+}
+
+.perg textarea {
+  resize: vertical;
+}
+
+.perg fieldset {
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--gm-border);
+  border-radius: 0.85rem;
+  background: #ffffff;
+}
+
+.perg legend {
+  padding: 0 0.35rem;
+}
+
+.perg-conta {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.perg-conta-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.perg-conta-linha input {
+  width: 6rem !important;
+  font-size: 1.3rem !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+.perg-sinal {
+  color: var(--gm-primary);
+}
+
+.perg-resultado {
+  min-width: 3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.6rem;
+  background: #edf2ff;
+  color: var(--gm-primary-hover);
+  text-align: center;
+}
+
+/* Alternativas */
+#perg-opcoes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.perg-opcao {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 2px solid var(--gm-border);
+  border-radius: 0.85rem;
+  background: #fbfcff;
+}
+
+.perg-opcao[data-correta="true"] {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.perg-opcao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.perg-opcao-texto {
+  display: grid;
+  flex: 1 1 10rem;
+  gap: 0.3rem;
+}
+
+.perg-correta {
+  display: inline-flex;
+  min-height: var(--gm-tap-size);
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--gm-border);
+  border-radius: 0.7rem;
+  background: #ffffff;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.perg-correta input {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  accent-color: #15803d;
+}
+
+.perg-opcao[data-correta="true"] .perg-correta {
+  border-color: #15803d;
+  color: #166534;
+}
+
+.perg-opcao-erro {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) 2fr;
+  gap: 0.75rem;
+}
+
+.perg-opcao-erro[hidden] {
+  display: none;
+}
+
+.perg-opcoes-acoes,
+.perg-acoes,
+.perg-item-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Checklist de validação */
+.perg-checklist {
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  border: 2px solid #f59e0b;
+  background: #fffbeb;
+}
+
+.perg-checklist[data-ok="true"] {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.perg-checklist-titulo {
+  margin: 0;
+  font-weight: 800;
+}
+
+.perg-checklist ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.perg-msg {
+  min-height: 1.5rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.perg-msg[data-tipo="ok"] {
+  color: #166534;
+}
+
+.perg-msg[data-tipo="erro"] {
+  color: #b91c1c;
+}
+
+/* Filtros e lista */
+.perg-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.perg-lista {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perg-item {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--gm-border);
+  border-radius: 0.85rem;
+  background: #ffffff;
+}
+
+.perg-item[data-ativa="false"] {
+  border-style: dashed;
+  background: #fcfcfd;
+}
+
+.perg-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.perg-selo {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #edf2ff;
+  color: var(--gm-text);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.perg-selo[data-tipo="easy"] { background: #dcfce7; color: #166534; }
+.perg-selo[data-tipo="medium"] { background: #fef3c7; color: #92400e; }
+.perg-selo[data-tipo="hard"] { background: #fee2e2; color: #991b1b; }
+.perg-selo[data-tipo="mine"] { background: #ede9fe; color: #5b21b6; }
+.perg-selo[data-tipo="ativa"] { background: #15803d; color: #ffffff; }
+.perg-selo[data-tipo="inativa"] { background: #e5e7eb; color: #374151; }
+.perg-selo[data-tipo="usada"] { background: #e0f2fe; color: #075985; }
+
+.perg-enunciado {
+  margin: 0.5rem 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.perg-item details {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.perg-item summary {
+  min-height: var(--gm-tap-size);
+  display: flex;
+  align-items: center;
+  color: var(--gm-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.perg-detalhe-opcoes {
+  margin: 0.25rem 0;
+  padding-left: 1.5rem;
+}
+
+.perg-detalhe-opcoes li[data-correta="true"] {
+  color: #166534;
+  font-weight: 800;
+}
+
+.perg-falta {
+  margin: 0.25rem 0 0.5rem;
+  color: #92400e;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 38rem) {
+  .perg-opcao-erro {
+    grid-template-columns: 1fr;
+  }
+
+  .perg-acoes button,
+  .perg-top .perg-link-sec {
+    width: 100%;
+    justify-content: center;
+  }
+}

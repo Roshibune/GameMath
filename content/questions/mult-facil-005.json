@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000009",
+  "operation": "multiplication",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "No bicicletário há 7 bicicletas. Cada bicicleta tem 2 rodas. Quantas rodas há ao todo?",
+  "explanation": "7 bicicletas com 2 rodas em cada: 7 × 2 = 14 rodas.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 7,
+      "per_group": 2
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "9"
+      },
+      {
+        "id": "b",
+        "text": "14"
+      },
+      {
+        "id": "c",
+        "text": "16"
+      },
+      {
+        "id": "d",
+        "text": "12"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "b",
+    "check": {
+      "a": 7,
+      "b": 2,
+      "op": "*"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 7 + 2. Multiplicar é juntar 7 grupos de 2 rodas.",
+          "animation": "merge_blocks"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou uma bicicleta a mais. São só 7 bicicletas.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou uma bicicleta a menos. São 7 bicicletas.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

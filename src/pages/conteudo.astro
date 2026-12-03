@@ -1,0 +1,84 @@
+---
+import Layout from "../layouts/Layout.astro";
+import BlockScene from "../components/BlockScene.astro";
+import { EXPLICACOES } from "../lib/content/explicacoes";
+import "../styles/conteudo.css";
+
+// Página pública: o conteúdo é o mesmo para todos e não usa dados de alunos.
+---
+
+<Layout
+  title="Aprenda antes de jogar — GameMath"
+  description="Explicações curtas de multiplicação e divisão, do nível fácil ao difícil."
+>
+  <main class="conteudo">
+    <h1>Aprenda antes de jogar</h1>
+    <p class="conteudo-intro">
+      Escolha a operação e leia a explicação do nível que você vai jogar. Cada
+      nível tem um exemplo com blocos para ajudar a enxergar a conta.
+    </p>
+
+    <nav class="conteudo-atalhos" aria-label="Escolha a operação">
+      {
+        EXPLICACOES.map((op) => (
+          <a href={`#${op.rota}`} class="conteudo-atalho">
+            <span aria-hidden="true">{op.simbolo}</span>
+            {op.titulo}
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      EXPLICACOES.map((op) => (
+        <section
+          id={op.rota}
+          class="conteudo-operacao"
+          aria-labelledby={`titulo-${op.rota}`}
+        >
+          <h2 id={`titulo-${op.rota}`}>
+            <span class="conteudo-simbolo" aria-hidden="true">
+              {op.simbolo}
+            </span>
+            {op.titulo}
+          </h2>
+          <p class="conteudo-resumo">{op.resumo}</p>
+
+          <div class="conteudo-niveis">
+            {op.niveis.map((n) => (
+              <article
+                class="conteudo-nivel"
+                data-nivel={n.dificuldade}
+                aria-labelledby={`nivel-${op.rota}-${n.dificuldade}`}
+              >
+                <h3 id={`nivel-${op.rota}-${n.dificuldade}`}>
+                  <span class="conteudo-selo">{n.nivel}</span>
+                </h3>
+                <p class="conteudo-cai">
+                  <strong>O que aparece:</strong> {n.oQueCai}
+                </p>
+                <p>{n.explicacao}</p>
+
+                <figure class="conteudo-exemplo">
+                  <BlockScene
+                    groups={n.exemplo.grupos}
+                    perGroup={n.exemplo.porGrupo}
+                  />
+                  <figcaption>{n.exemplo.conta}</figcaption>
+                </figure>
+
+                <p class="conteudo-dica">
+                  <strong>Dica:</strong> {n.dica}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <a href={`/aluno/jogar/explicacao/${op.rota}`} class="conteudo-jogar">
+            Praticar {op.titulo.toLowerCase()}
+          </a>
+        </section>
+      ))
+    }
+  </main>
+</Layout>

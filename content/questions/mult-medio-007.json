@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000016",
+  "operation": "multiplication",
+  "difficulty": "medium",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "No torneio há 7 times de basquete, cada um com 5 jogadores. Quantos jogadores há no torneio?",
+  "explanation": "7 times com 5 jogadores em cada: 7 × 5 = 35 jogadores.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 7,
+      "per_group": 5
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "12"
+      },
+      {
+        "id": "b",
+        "text": "35"
+      },
+      {
+        "id": "c",
+        "text": "40"
+      },
+      {
+        "id": "d",
+        "text": "42"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "b",
+    "check": {
+      "a": 7,
+      "b": 5,
+      "op": "*"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 7 + 5. Multiplicar é juntar 7 grupos de 5 jogadores.",
+          "animation": "merge_blocks"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um time a mais. São só 7 times.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um jogador a mais em cada time. Conte de novo!",
+          "animation": "extra_item_each_group"
+        }
+      }
+    }
+  }
+}

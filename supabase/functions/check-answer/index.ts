@@ -76,7 +76,7 @@ export default {
 
     const { data: question, error: questionError } = await admin
       .from("questions")
-      .select("is_active, question_type, content")
+      .select("question_type, content, created_by")
       .eq("id", questionId)
       .maybeSingle();
 
@@ -85,8 +85,30 @@ export default {
       return json({ error: "Não foi possível consultar a questão." }, 500);
     }
 
-    if (!question || !question.is_active) {
-      return json({ error: "Questão não encontrada ou inativa." }, 404);
+    if (!question) {
+      return json({ error: "Questão não encontrada." }, 404);
+    }
+
+    // Não exigimos is_active aqui: desativar uma questão vale para as PRÓXIMAS
+    // partidas. Quem já está jogando consegue terminar a partida.
+    // Questão criada por professor: só os alunos vinculados a ele podem responder.
+    if (question.created_by) {
+      const { data: link, error: linkError } = await admin
+        .from("student_teacher_links")
+        .select("id")
+        .eq("student_id", userId)
+        .eq("teacher_id", question.created_by)
+        .is("unlinked_at", null)
+        .maybeSingle();
+
+      if (linkError) {
+        console.error("Erro ao consultar vínculo:", linkError);
+        return json({ error: "Não foi possível consultar a questão." }, 500);
+      }
+
+      if (!link) {
+        return json({ error: "Questão não encontrada." }, 404);
+      }
     }
 
     if (question.question_type !== "multiple_choice") {

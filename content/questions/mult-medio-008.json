@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000017",
+  "operation": "multiplication",
+  "difficulty": "medium",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "A merenda veio em 6 pacotes, com 8 biscoitos em cada pacote. Quantos biscoitos chegaram?",
+  "explanation": "6 pacotes com 8 biscoitos em cada: 6 × 8 = 48 biscoitos.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 6,
+      "per_group": 8
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "54"
+      },
+      {
+        "id": "b",
+        "text": "14"
+      },
+      {
+        "id": "c",
+        "text": "48"
+      },
+      {
+        "id": "d",
+        "text": "40"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "c",
+    "check": {
+      "a": 6,
+      "b": 8,
+      "op": "*"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um biscoito a mais em cada pacote. Conte de novo!",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "b": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 6 + 8. Multiplicar é juntar 6 grupos de 8 biscoitos.",
+          "animation": "merge_blocks"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou um pacote a menos. São 6 pacotes.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

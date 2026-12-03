@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000118",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Bia quer ler um livro de 84 páginas em 4 dias, lendo a mesma quantidade por dia. Quantas páginas ela lê por dia?",
+  "explanation": "Repartindo 84 páginas em 4 dias iguais, cada dia fica com 21 páginas, porque 84 ÷ 4 = 21.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 4,
+      "per_group": 21,
+      "total": 84
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "21"
+      },
+      {
+        "id": "b",
+        "text": "80"
+      },
+      {
+        "id": "c",
+        "text": "4"
+      },
+      {
+        "id": "d",
+        "text": "20"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 84,
+      "b": 4,
+      "op": "/"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (84 - 4 = 80). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 4 é o número de dias. Falta descobrir quantas páginas vão em cada dia.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 4 × 20 = 80, e não 84.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

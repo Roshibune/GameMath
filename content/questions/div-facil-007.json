@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000110",
+  "operation": "division",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Na oficina há 14 rodas. Cada bicicleta usa 2 rodas. Quantas bicicletas dá para montar?",
+  "explanation": "Formando grupos de 2 com 14 rodas, temos 7 bicicletas, porque 14 ÷ 2 = 7.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 7,
+      "per_group": 2,
+      "total": 14
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "2"
+      },
+      {
+        "id": "b",
+        "text": "7"
+      },
+      {
+        "id": "c",
+        "text": "12"
+      },
+      {
+        "id": "d",
+        "text": "28"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "b",
+    "check": {
+      "a": 14,
+      "b": 2,
+      "op": "/"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 2 é quantas rodas vão em cada bicicleta. Queremos saber quantas bicicletas dá para formar.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (14 - 2 = 12). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "multiplied_instead_of_divided",
+        "feedback": {
+          "message": "Você multiplicou (14 × 2 = 28). Dividir é repartir 14 em grupos iguais.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

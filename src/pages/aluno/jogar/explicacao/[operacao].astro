@@ -1,6 +1,8 @@
 ---
 import Layout from "../../../../layouts/Layout.astro";
 import type { Operation } from "../../../../lib/questions/types";
+import { explicacaoDe } from "../../../../lib/content/explicacoes";
+import "../../../../styles/conteudo.css";
 
 export function getStaticPaths() {
   return [
@@ -16,28 +18,10 @@ export function getStaticPaths() {
 }
 
 const { operation } = Astro.props;
-const rota = operation === "multiplication" ? "multiplicacao" : "divisao";
-const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
-
-// CONTEÚDO PROVISÓRIO: o Integrante 4 vai organizar a explicação oficial da
-// matéria. Por enquanto, deixei um texto simples só para a página não ficar
-// vazia. Trocar pelo conteúdo definitivo quando ele estiver pronto.
-const explicacao =
-  operation === "multiplication"
-    ? {
-        resumo:
-          "Multiplicar é somar a mesma quantidade várias vezes, de um jeito mais rápido.",
-        exemplo:
-          "Se tem 3 grupos com 4 blocos em cada, isso é o mesmo que 4 + 4 + 4 = 12. Em vez de somar, escrevemos 3 × 4 = 12.",
-        dica: "Pense em 'grupos de': 3 × 4 quer dizer 3 grupos de 4.",
-      }
-    : {
-        resumo:
-          "Dividir é repartir uma quantidade em grupos iguais, para descobrir quanto fica em cada grupo.",
-        exemplo:
-          "Se tem 12 blocos para repartir em 3 grupos iguais, cada grupo fica com 4 blocos. Escrevemos 12 ÷ 3 = 4.",
-        dica: "Pense em 'repartir igualzinho': 12 ÷ 3 quer dizer repartir 12 em 3 grupos do mesmo tamanho.",
-      };
+// Conteúdo oficial do Integrante 4: src/lib/content/explicacoes.ts
+const explicacao = explicacaoDe(operation);
+const rota = explicacao.rota;
+const titulo = explicacao.titulo;
 ---
 
 <Layout title={`Como funciona: ${titulo} — GameMath`}>
@@ -52,10 +36,22 @@ const explicacao =
       <section class="cartao-explicacao">
         <p class="resumo">{explicacao.resumo}</p>
         <p class="exemplo">
-          <strong>Exemplo:</strong> {explicacao.exemplo}
+          <strong>Exemplo:</strong> {explicacao.exemploRapido}
         </p>
         <p class="dica">
-          <strong>Dica:</strong> {explicacao.dica}
+          <strong>As perguntas vão do fácil ao difícil:</strong>
+        </p>
+        <ul class="antes-niveis">
+          {
+            explicacao.niveis.map((n) => (
+              <li data-nivel={n.dificuldade}>
+                <strong>{n.nivel}:</strong> {n.explicacao}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="dica">
+          <a href={`/conteudo#${rota}`}>Ver exemplos com blocos de cada nível</a>
         </p>
       </section>
 

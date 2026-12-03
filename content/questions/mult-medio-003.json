@@ -3,7 +3,7 @@
   "operation": "multiplication",
   "difficulty": "medium",
   "question_type": "multiple_choice",
-  "is_active": false,
+  "is_active": true,
   "prompt": "Cada pizza tem 8 fatias. Quantas fatias há em 5 pizzas?",
   "explanation": "5 pizzas com 8 fatias cada: 5 × 8 = 40 fatias.",
   "content": {

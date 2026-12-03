@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000122",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Três crianças vão repartir 78 balas igualmente. Quantas balas cada criança vai receber?",
+  "explanation": "Repartindo 78 balas em 3 crianças iguais, cada criança fica com 26 balas, porque 78 ÷ 3 = 26.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 3,
+      "per_group": 26,
+      "total": 78
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "26"
+      },
+      {
+        "id": "b",
+        "text": "3"
+      },
+      {
+        "id": "c",
+        "text": "25"
+      },
+      {
+        "id": "d",
+        "text": "75"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "a",
+    "check": {
+      "a": 78,
+      "b": 3,
+      "op": "/"
+    },
+    "distractors": {
+      "b": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 3 é o número de crianças. Falta descobrir quantas balas vão em cada criança.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 3 × 25 = 75, e não 78.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (78 - 3 = 75). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

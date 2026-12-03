@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000119",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "A escola recebeu 96 lápis para guardar em 8 estojos, com a mesma quantidade em cada. Quantos lápis vão em cada estojo?",
+  "explanation": "Repartindo 96 lápis em 8 estojos iguais, cada estojo fica com 12 lápis, porque 96 ÷ 8 = 12.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 8,
+      "per_group": 12,
+      "total": 96
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "88"
+      },
+      {
+        "id": "b",
+        "text": "12"
+      },
+      {
+        "id": "c",
+        "text": "11"
+      },
+      {
+        "id": "d",
+        "text": "8"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "b",
+    "check": {
+      "a": 96,
+      "b": 8,
+      "op": "/"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (96 - 8 = 88). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 8 × 11 = 88, e não 96.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 8 é o número de estojos. Falta descobrir quantos lápis vão em cada estojo.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

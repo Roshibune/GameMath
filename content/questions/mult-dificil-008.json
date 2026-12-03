@@ -1,0 +1,66 @@
+{
+  "id": "00000000-0000-4000-8000-000000000024",
+  "operation": "multiplication",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Um tabuleiro tem 9 linhas, e cada linha tem 9 casas. Quantas casas há no tabuleiro?",
+  "explanation": "9 linhas com 9 casas em cada: 9 × 9 = 81 casas.",
+  "content": {
+    "schema_version": 1,
+    "scene": {
+      "theme": "default",
+      "groups": 9,
+      "per_group": 9
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "90"
+      },
+      {
+        "id": "b",
+        "text": "18"
+      },
+      {
+        "id": "c",
+        "text": "81"
+      },
+      {
+        "id": "d",
+        "text": "72"
+      }
+    ]
+  },
+  "answer_key": {
+    "correct_option_id": "c",
+    "check": {
+      "a": 9,
+      "b": 9,
+      "op": "*"
+    },
+    "distractors": {
+      "a": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou uma linha a mais. São só 9 linhas.",
+          "animation": "regroup"
+        }
+      },
+      "b": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 9 + 9. Multiplicar é juntar 9 grupos de 9 casas.",
+          "animation": "merge_blocks"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou uma linha a menos. São 9 linhas.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

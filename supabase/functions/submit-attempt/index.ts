@@ -117,7 +117,7 @@ export default {
 
     const { data: questions, error: questionsError } = await admin
       .from("questions")
-      .select("id, operation, question_type, is_active, content")
+      .select("id, operation, question_type, content, created_by")
       .in("id", questionIds);
 
     if (questionsError) {
@@ -134,12 +134,40 @@ export default {
       question,
     ]));
 
+    // Questões criadas por professor só valem para os alunos vinculados a ele.
+    // (is_active não é exigido: desativar vale para as PRÓXIMAS partidas.)
+    const teacherIds = [
+      ...new Set(
+        questions
+          .map((question) => question.created_by)
+          .filter((id): id is string => typeof id === "string"),
+      ),
+    ];
+
+    let linkedTeachers = new Set<string>();
+
+    if (teacherIds.length) {
+      const { data: links, error: linkError } = await admin
+        .from("student_teacher_links")
+        .select("teacher_id")
+        .eq("student_id", userId)
+        .in("teacher_id", teacherIds)
+        .is("unlinked_at", null);
+
+      if (linkError) {
+        console.error("Erro ao consultar vínculo:", linkError);
+        return json({ error: "Não foi possível consultar as questões." }, 500);
+      }
+
+      linkedTeachers = new Set((links ?? []).map((link) => link.teacher_id));
+    }
+
     for (const answer of answers) {
       const question = questionById.get(answer.question_id);
 
       if (
         !question ||
-        !question.is_active ||
+        (question.created_by && !linkedTeachers.has(question.created_by)) ||
         question.operation !== operation ||
         question.question_type !== "multiple_choice"
       ) {
@@ -187,8 +215,14 @@ export default {
     );
 
     let correctAnswers = 0;
+    const answerHistory: {
+      question_id: string;
+      position: number;
+      option_id: string;
+      is_correct: boolean;
+    }[] = [];
 
-    for (const answer of answers) {
+    for (const [index, answer] of answers.entries()) {
       const key = keyByQuestionId.get(answer.question_id);
 
       if (typeof key?.correct_option_id !== "string") {
@@ -196,9 +230,15 @@ export default {
         return json({ error: "Os dados de uma questão estão incompletos." }, 500);
       }
 
-      if (answer.option_id === key.correct_option_id) {
-        correctAnswers++;
-      }
+      const isCorrect = answer.option_id === key.correct_option_id;
+      if (isCorrect) correctAnswers++;
+
+      answerHistory.push({
+        question_id: answer.question_id,
+        position: index + 1,
+        option_id: answer.option_id,
+        is_correct: isCorrect,
+      });
     }
 
     const { data: attempt, error: insertError } = await admin
@@ -215,6 +255,21 @@ export default {
 
     if (insertError || !attempt) {
       console.error("Erro ao salvar partida:", insertError);
+      return json({ error: "Não foi possível salvar a partida." }, 500);
+    }
+
+    // Histórico: quais questões caíram na partida. Isso também impede que uma
+    // questão já usada seja apagada ou alterada pelo professor.
+    const { error: historyError } = await admin
+      .from("game_attempt_answers")
+      .insert(
+        answerHistory.map((row) => ({ attempt_id: attempt.id, ...row })),
+      );
+
+    if (historyError) {
+      console.error("Erro ao salvar respostas da partida:", historyError);
+      // Desfaz a partida para não ficar resultado sem histórico.
+      await admin.from("game_attempts").delete().eq("id", attempt.id);
       return json({ error: "Não foi possível salvar a partida." }, 500);
     }
 
