@@ -117,7 +117,7 @@ export default {
 
     const { data: questions, error: questionsError } = await admin
       .from("questions")
-      .select("id, operation, question_type, content, created_by")
+      .select("id, operation, difficulty, question_type, content, created_by")
       .in("id", questionIds);
 
     if (questionsError) {
@@ -220,6 +220,8 @@ export default {
       position: number;
       option_id: string;
       is_correct: boolean;
+      operation: string;
+      difficulty: string;
     }[] = [];
 
     for (const [index, answer] of answers.entries()) {
@@ -238,6 +240,8 @@ export default {
         position: index + 1,
         option_id: answer.option_id,
         is_correct: isCorrect,
+        operation: question.operation,
+        difficulty: question.difficulty,
       });
     }
 
