@@ -225,6 +225,14 @@ export default {
     }[] = [];
 
     for (const [index, answer] of answers.entries()) {
+      const question = questionById.get(answer.question_id);
+
+      if (!question) {
+        return json(
+          { error: "Uma ou mais questões não foram encontradas." },
+          400,
+        );
+      }
       const key = keyByQuestionId.get(answer.question_id);
 
       if (typeof key?.correct_option_id !== "string") {
