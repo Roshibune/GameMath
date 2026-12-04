@@ -1,0 +1,1242 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Turmas e desempenho — GameMath">
+  <main class="turmas">
+    <p id="turmas-loading" role="status" aria-live="polite">
+      Verificando acesso…
+    </p>
+
+    <div id="turmas-painel" hidden>
+      <header class="cabecalho-pagina">
+        <a href="/professor">← Voltar ao painel do professor</a>
+        <h1>Turmas e desempenho</h1>
+        <p>Organize seus alunos e acompanhe os resultados de cada turma.</p>
+      </header>
+
+      <section class="cartao">
+        <h2>Criar turma</h2>
+        <form id="form-criar-turma">
+          <label for="nova-turma">Nome da turma</label>
+          <div class="linha-form">
+            <input
+              id="nova-turma"
+              name="name"
+              maxlength="60"
+              required
+              placeholder="Ex.: 4º ano A"
+              autocomplete="off"
+            />
+            <button type="submit">Criar turma</button>
+          </div>
+        </form>
+        <p id="criar-msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="cartao">
+        <div class="titulo-secao">
+          <div>
+            <h2>Organizar alunos</h2>
+            <p>
+              Alunos sem turma continuam vinculados a você e podem ser organizados depois.
+            </p>
+          </div>
+          <button id="atualizar" type="button">Atualizar</button>
+        </div>
+
+        <p id="alunos-msg" role="status" aria-live="polite"></p>
+
+        <div class="tabela-wrap">
+          <table id="tabela-alunos" hidden>
+            <thead>
+              <tr>
+                <th>Aluno</th>
+                <th>Turma atual</th>
+                <th>Organizar</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-alunos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="cartao">
+        <h2>Relatório da turma</h2>
+
+        <label for="selecionar-turma">Escolha uma turma</label>
+        <select id="selecionar-turma">
+          <option value="">Selecione uma turma</option>
+        </select>
+
+        <p id="relatorio-msg" role="status" aria-live="polite"></p>
+
+        <div id="relatorio" hidden>
+          <div class="titulo-secao cabecalho-turma">
+            <div>
+              <h3 id="nome-turma"></h3>
+              <span id="estado-turma"></span>
+            </div>
+
+            <div id="acoes-turma">
+              <form id="form-renomear">
+                <label for="nome-renomear">Novo nome da turma</label>
+                <input id="nome-renomear" maxlength="60" required />
+                <button type="submit">Renomear</button>
+              </form>
+
+              <button id="arquivar" type="button">Arquivar turma</button>
+            </div>
+          </div>
+
+          <fieldset class="filtros">
+            <legend>Filtros do gráfico e do resumo</legend>
+
+            <label for="filtro-periodo">Período</label>
+            <select id="filtro-periodo">
+              <option value="7">Últimos 7 dias</option>
+              <option value="30" selected>Últimos 30 dias</option>
+              <option value="90">Últimos 90 dias</option>
+              <option value="all">Todo o período</option>
+            </select>
+
+            <label for="filtro-operacao">Operação</label>
+            <select id="filtro-operacao">
+              <option value="all">Todas</option>
+              <option value="multiplication">Multiplicação</option>
+              <option value="division">Divisão</option>
+            </select>
+
+            <label for="filtro-dificuldade">Dificuldade</label>
+            <select id="filtro-dificuldade">
+              <option value="all">Todas</option>
+              <option value="easy">Fácil</option>
+              <option value="medium">Média</option>
+              <option value="hard">Difícil</option>
+            </select>
+          </fieldset>
+
+          <div id="resumo-turma" aria-live="polite"></div>
+
+          <section aria-labelledby="titulo-grafico">
+            <h3 id="titulo-grafico">Desempenho ao longo do tempo</h3>
+            <p id="grafico-descricao"></p>
+            <div id="grafico" aria-live="polite"></div>
+          </section>
+
+          <section>
+            <h3>Resultados por aluno</h3>
+            <p>
+              Os resultados respeitam o período e a operação escolhidos.
+              Pontos e titulação mostram o total acumulado do aluno.
+            </p>
+
+            <div class="tabela-wrap">
+              <table id="tabela-resultados">
+                <thead>
+                  <tr>
+                    <th>Aluno</th>
+                    <th>Partidas</th>
+                    <th>Acertos</th>
+                    <th>Percentual</th>
+                    <th>Fácil</th>
+                    <th>Média</th>
+                    <th>Difícil</th>
+                    <th>Pontos</th>
+                    <th>Titulação</th>
+                  </tr>
+                </thead>
+                <tbody id="corpo-resultados"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { supabase } from "../../lib/supabase";
+
+  import {
+  calculateStudentPoints,
+  getStudentTitleProgress,
+  } from "../../lib/titles";
+
+  type Turma = {
+    id: string;
+    name: string;
+    archived_at: string | null;
+  };
+
+  type Aluno = {
+    id: string;
+    nickname: string;
+    class_id: string | null;
+  };
+
+  type Tentativa = {
+  id: string;
+  student_id: string;
+  class_id: string | null;
+  class_name_snapshot: string | null;
+  operation: "multiplication" | "division";
+  total_questions: number;
+  correct_answers: number;
+  completed_at: string;
+  };
+
+  type Resposta = {
+    attempt_id: string;
+    question_id: string;
+    operation: "multiplication" | "division";
+    difficulty: "easy" | "medium" | "hard";
+    is_correct: boolean;
+  };
+
+  type TentativaHistorico = {
+    student_id: string;
+    total_questions: number;
+    correct_answers: number;
+    completed_at: string;
+  };
+
+  type Relatorio = {
+    class: Turma;
+    students: { user_id: string; nickname: string }[];
+    attempts: Tentativa[];
+    answers: Resposta[];
+    lifetime_attempts: TentativaHistorico[];
+  };
+
+  const $ = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
+
+  const loading = $("turmas-loading");
+  const painel = $("turmas-painel");
+  const seletorTurma = $<HTMLSelectElement>("selecionar-turma");
+
+  let turmas: Turma[] = [];
+  let alunos: Aluno[] = [];
+  let relatorioAtual: Relatorio | null = null;
+
+  function mostrarMensagem(id: string, texto: string, erro = false) {
+    const elemento = $(id);
+    elemento.textContent = texto;
+    elemento.classList.toggle("erro", erro);
+  }
+
+  async function chamarFuncao(
+    action: string,
+    detalhes: Record<string, unknown> = {},
+  ) {
+    const { data, error } = await supabase.functions.invoke(
+      "teacher-classes",
+      { body: { action, ...detalhes } },
+    );
+
+    if (error) {
+      let mensagemServidor = data?.error;
+      const contexto = (error as Error & { context?: unknown }).context;
+
+      if (!mensagemServidor && contexto instanceof Response) {
+        try {
+          const resposta = await contexto.clone().json();
+          if (typeof resposta?.error === "string") {
+            mensagemServidor = resposta.error;
+          }
+        } catch {
+          // Usa a mensagem padrão abaixo se a resposta não trouxer JSON.
+        }
+      }
+
+      throw new Error(mensagemServidor ?? "Não foi possível concluir a ação.");
+    }
+
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
+
+  function atualizarSeletorTurmas(selecionada = seletorTurma.value) {
+    seletorTurma.replaceChildren(new Option("Selecione uma turma", ""));
+
+    for (const turma of turmas) {
+      const nome = turma.archived_at
+        ? `${turma.name} (arquivada)`
+        : turma.name;
+      seletorTurma.add(new Option(nome, turma.id));
+    }
+
+    if (turmas.some((turma) => turma.id === selecionada)) {
+      seletorTurma.value = selecionada;
+    }
+  }
+
+  function mostrarAlunos() {
+    const tabela = $("tabela-alunos");
+    const corpo = $("corpo-alunos");
+    corpo.replaceChildren();
+
+    if (alunos.length === 0) {
+      tabela.hidden = true;
+      mostrarMensagem("alunos-msg", "Ainda não há alunos vinculados a você.");
+      return;
+    }
+
+    mostrarMensagem(
+      "alunos-msg",
+      "Cada aluno pode pertencer a uma turma ativa por vez.",
+    );
+
+    for (const aluno of alunos) {
+      const linha = document.createElement("tr");
+
+      const nome = document.createElement("td");
+      nome.textContent = aluno.nickname;
+
+      const turmaAtual = document.createElement("td");
+      turmaAtual.textContent =
+        turmas.find((turma) => turma.id === aluno.class_id)?.name ?? "Sem turma";
+
+      const acao = document.createElement("td");
+      const seletor = document.createElement("select");
+      seletor.setAttribute("aria-label", `Turma de ${aluno.nickname}`);
+      seletor.add(new Option("Sem turma", ""));
+
+      for (const turma of turmas.filter((item) => !item.archived_at)) {
+        seletor.add(new Option(turma.name, turma.id));
+      }
+
+      seletor.value = aluno.class_id ?? "";
+
+      seletor.addEventListener("change", async () => {
+        seletor.disabled = true;
+
+        try {
+          if (seletor.value) {
+            await chamarFuncao("assign", {
+              class_id: seletor.value,
+              student_id: aluno.id,
+            });
+          } else if (aluno.class_id) {
+            await chamarFuncao("unassign", {
+              class_id: aluno.class_id,
+              student_id: aluno.id,
+            });
+          }
+
+          await carregarDados();
+          mostrarMensagem("alunos-msg", `Turma de ${aluno.nickname} atualizada.`);
+        } catch (erro) {
+          mostrarMensagem(
+            "alunos-msg",
+            erro instanceof Error ? erro.message : "Não foi possível organizar o aluno.",
+            true,
+          );
+          seletor.value = aluno.class_id ?? "";
+          seletor.disabled = false;
+        }
+      });
+
+      acao.appendChild(seletor);
+      linha.append(nome, turmaAtual, acao);
+      corpo.appendChild(linha);
+    }
+
+    tabela.hidden = false;
+  }
+
+    function obterFiltros() {
+    const periodo = $<HTMLSelectElement>("filtro-periodo").value;
+    const dias = periodo === "all" ? null : Number(periodo);
+    const inicio = dias === null
+      ? null
+      : Date.now() - dias * 24 * 60 * 60 * 1000;
+
+    return {
+      periodo,
+      inicio,
+      operacao: $<HTMLSelectElement>("filtro-operacao").value,
+      dificuldade: $<HTMLSelectElement>("filtro-dificuldade").value,
+    };
+  }
+
+  function estaNoPeriodo(data: string, inicio: number | null) {
+    return inicio === null || new Date(data).getTime() >= inicio;
+  }
+
+  function obterDadosDoRelatorio() {
+    if (!relatorioAtual) {
+      return {
+        tentativasResumo: [] as Tentativa[],
+        respostasResumo: [] as Resposta[],
+        tentativasTabela: [] as Tentativa[],
+        respostasTabela: [] as Resposta[],
+      };
+    }
+
+    const filtros = obterFiltros();
+
+    const tentativasTabela = relatorioAtual.attempts.filter((tentativa) =>
+      estaNoPeriodo(tentativa.completed_at, filtros.inicio) &&
+      (filtros.operacao === "all" ||
+        tentativa.operation === filtros.operacao)
+    );
+
+    const idsTentativas = new Set(
+      tentativasTabela.map((tentativa) => tentativa.id),
+    );
+
+    const respostasTabela = relatorioAtual.answers.filter((resposta) =>
+      idsTentativas.has(resposta.attempt_id) &&
+      (filtros.operacao === "all" ||
+        resposta.operation === filtros.operacao)
+    );
+
+    const respostasResumo = respostasTabela.filter((resposta) =>
+      filtros.dificuldade === "all" ||
+      resposta.difficulty === filtros.dificuldade
+    );
+
+    const idsTentativasResumo = filtros.dificuldade === "all"
+      ? idsTentativas
+      : new Set(respostasResumo.map((resposta) => resposta.attempt_id));
+
+    const tentativasResumo = tentativasTabela.filter((tentativa) =>
+      idsTentativasResumo.has(tentativa.id)
+    );
+
+    return {
+      tentativasResumo,
+      respostasResumo,
+      tentativasTabela,
+      respostasTabela,
+    };
+  }
+
+  function mostrarResumo() {
+    const host = $("resumo-turma");
+    host.replaceChildren();
+
+    const { tentativasResumo, respostasResumo } =
+      obterDadosDoRelatorio();
+
+    const acertos = respostasResumo.filter(
+      (resposta) => resposta.is_correct,
+    ).length;
+
+    const percentual = respostasResumo.length
+      ? Math.round((acertos / respostasResumo.length) * 100)
+      : null;
+
+    const itens: [string, string][] = [
+      [
+        String(relatorioAtual?.students.length ?? 0),
+        "alunos com histórico nesta turma",
+      ],
+      [String(tentativasResumo.length), "partidas no filtro"],
+      [`${acertos}/${respostasResumo.length}`, "acertos no filtro"],
+      [percentual === null ? "—" : `${percentual}%`, "aproveitamento"],
+    ];
+
+    for (const [valor, rotulo] of itens) {
+      const cartao = document.createElement("div");
+      cartao.className = "resumo-card";
+
+      const destaque = document.createElement("strong");
+      destaque.textContent = valor;
+
+      const legenda = document.createElement("span");
+      legenda.textContent = rotulo;
+
+      cartao.append(destaque, legenda);
+      host.appendChild(cartao);
+    }
+  }
+
+  function mostrarGrafico() {
+    const host = $("grafico");
+    host.replaceChildren();
+
+    const { periodo, respostasResumo, tentativasResumo } =
+      obterDadosDoRelatorio();
+
+    if (respostasResumo.length === 0) {
+      const vazio = document.createElement("p");
+      vazio.textContent =
+        "Ainda não há respostas que correspondam a esses filtros.";
+      host.appendChild(vazio);
+      $("grafico-descricao").textContent = "";
+      return;
+    }
+
+    const tentativaPorId = new Map(
+      tentativasResumo.map((tentativa) => [tentativa.id, tentativa]),
+    );
+
+    function chaveDoPeriodo(dataTexto: string) {
+      const data = new Date(dataTexto);
+      const ano = data.getUTCFullYear();
+      const mes = String(data.getUTCMonth() + 1).padStart(2, "0");
+      const dia = String(data.getUTCDate()).padStart(2, "0");
+
+      if (periodo === "all") return `${ano}-${mes}`;
+
+      if (periodo === "90") {
+        const segunda = new Date(Date.UTC(ano, data.getUTCMonth(), data.getUTCDate()));
+        segunda.setUTCDate(
+          segunda.getUTCDate() - ((segunda.getUTCDay() + 6) % 7),
+        );
+        return segunda.toISOString().slice(0, 10);
+      }
+
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    const grupos = new Map<string, { acertos: number; total: number }>();
+
+    for (const resposta of respostasResumo) {
+      const tentativa = tentativaPorId.get(resposta.attempt_id);
+      if (!tentativa) continue;
+
+      const chave = chaveDoPeriodo(tentativa.completed_at);
+      const grupo = grupos.get(chave) ?? { acertos: 0, total: 0 };
+
+      grupo.total += 1;
+      if (resposta.is_correct) grupo.acertos += 1;
+
+      grupos.set(chave, grupo);
+    }
+
+    const series = [...grupos.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-12);
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 900 320");
+    svg.setAttribute("role", "img");
+    svg.setAttribute(
+      "aria-label",
+      "Gráfico do percentual de acertos da turma por período",
+    );
+
+    const esquerda = 55;
+    const topo = 24;
+    const largura = 815;
+    const altura = 225;
+
+    for (const marca of [0, 50, 100]) {
+      const y = topo + altura - (altura * marca) / 100;
+
+      const linha = document.createElementNS(svgNS, "line");
+      linha.setAttribute("x1", String(esquerda));
+      linha.setAttribute("x2", String(esquerda + largura));
+      linha.setAttribute("y1", String(y));
+      linha.setAttribute("y2", String(y));
+      linha.setAttribute("class", "linha-grade");
+      svg.appendChild(linha);
+
+      const texto = document.createElementNS(svgNS, "text");
+      texto.setAttribute("x", "8");
+      texto.setAttribute("y", String(y + 5));
+      texto.setAttribute("class", "rotulo-eixo");
+      texto.textContent = `${marca}%`;
+      svg.appendChild(texto);
+    }
+
+    const espacamento = 12;
+    const larguraBarra = Math.max(
+      14,
+      (largura - espacamento * (series.length - 1)) / series.length,
+    );
+
+    series.forEach(([chave, valores], indice) => {
+      const percentual = Math.round(
+        (valores.acertos / valores.total) * 100,
+      );
+      const x = esquerda + indice * (larguraBarra + espacamento);
+      const alturaBarra = (altura * percentual) / 100;
+
+      const barra = document.createElementNS(svgNS, "rect");
+      barra.setAttribute("x", String(x));
+      barra.setAttribute("y", String(topo + altura - alturaBarra));
+      barra.setAttribute("width", String(larguraBarra));
+      barra.setAttribute("height", String(Math.max(2, alturaBarra)));
+      barra.setAttribute("rx", "5");
+      barra.setAttribute("class", "barra");
+
+      const dica = document.createElementNS(svgNS, "title");
+      dica.textContent =
+        `${chave}: ${percentual}% (${valores.acertos} de ${valores.total})`;
+      barra.appendChild(dica);
+      svg.appendChild(barra);
+
+      const valor = document.createElementNS(svgNS, "text");
+      valor.setAttribute("x", String(x + larguraBarra / 2));
+      valor.setAttribute(
+        "y",
+        String(Math.max(16, topo + altura - alturaBarra - 7)),
+      );
+      valor.setAttribute("text-anchor", "middle");
+      valor.setAttribute("class", "rotulo-valor");
+      valor.textContent = `${percentual}%`;
+      svg.appendChild(valor);
+
+      const legenda = document.createElementNS(svgNS, "text");
+      legenda.setAttribute("x", String(x + larguraBarra / 2));
+      legenda.setAttribute("y", "278");
+      legenda.setAttribute("text-anchor", "middle");
+      legenda.setAttribute("class", "rotulo-eixo");
+      legenda.textContent = periodo === "all"
+        ? `${chave.slice(5)}/${chave.slice(2, 4)}`
+        : chave.slice(5);
+      svg.appendChild(legenda);
+    });
+
+    host.appendChild(svg);
+
+    $("grafico-descricao").textContent = series.length === 12
+      ? "Mostrando até os 12 períodos mais recentes."
+      : "Cada barra mostra o percentual de respostas certas naquele período.";
+  }
+
+  function mostrarResultadosPorAluno() {
+    if (!relatorioAtual) return;
+
+    const { tentativasTabela, respostasTabela } =
+      obterDadosDoRelatorio();
+
+    const tentativasPorAluno = new Map<string, Tentativa[]>();
+    for (const tentativa of tentativasTabela) {
+      const lista = tentativasPorAluno.get(tentativa.student_id) ?? [];
+      lista.push(tentativa);
+      tentativasPorAluno.set(tentativa.student_id, lista);
+    }
+
+    const tentativasPorId = new Map(
+      tentativasTabela.map((tentativa) => [tentativa.id, tentativa]),
+    );
+
+    const respostasPorAluno = new Map<string, Resposta[]>();
+    for (const resposta of respostasTabela) {
+      const tentativa = tentativasPorId.get(resposta.attempt_id);
+      if (!tentativa) continue;
+
+      const lista = respostasPorAluno.get(tentativa.student_id) ?? [];
+      lista.push(resposta);
+      respostasPorAluno.set(tentativa.student_id, lista);
+    }
+
+    const historicoPorAluno = new Map<string, TentativaHistorico[]>();
+    for (const tentativa of relatorioAtual.lifetime_attempts) {
+      const lista = historicoPorAluno.get(tentativa.student_id) ?? [];
+      lista.push(tentativa);
+      historicoPorAluno.set(tentativa.student_id, lista);
+    }
+
+    const corpo = $("corpo-resultados");
+    corpo.replaceChildren();
+
+    const niveis: ["easy" | "medium" | "hard", string][] = [
+      ["easy", "Fácil"],
+      ["medium", "Média"],
+      ["hard", "Difícil"],
+    ];
+
+    const alunosOrdenados = [...relatorioAtual.students].sort(
+      (a, b) => a.nickname.localeCompare(b.nickname, "pt-BR"),
+    );
+
+    for (const aluno of alunosOrdenados) {
+      const tentativas = tentativasPorAluno.get(aluno.user_id) ?? [];
+      const respostas = respostasPorAluno.get(aluno.user_id) ?? [];
+      const acertos = respostas.filter((resposta) => resposta.is_correct).length;
+      const historico = historicoPorAluno.get(aluno.user_id) ?? [];
+
+      const pontos = calculateStudentPoints(historico);
+      const titulacao = getStudentTitleProgress(pontos).current.name;
+      const linha = document.createElement("tr");
+
+      const valores = [
+        aluno.nickname,
+        String(new Set(tentativas.map((tentativa) => tentativa.id)).size),
+        `${acertos}/${respostas.length}`,
+        respostas.length
+          ? `${Math.round((acertos / respostas.length) * 100)}%`
+          : "—",
+      ];
+
+      for (const valor of valores) {
+        const celula = document.createElement("td");
+        celula.textContent = valor;
+        linha.appendChild(celula);
+      }
+
+      for (const [nivel, nomeNivel] of niveis) {
+        const respostasNivel = respostas.filter(
+          (resposta) => resposta.difficulty === nivel,
+        );
+        const acertosNivel = respostasNivel.filter(
+          (resposta) => resposta.is_correct,
+        ).length;
+        const celula = document.createElement("td");
+
+        celula.textContent = respostasNivel.length
+          ? `${acertosNivel}/${respostasNivel.length} (${Math.round(
+              (acertosNivel / respostasNivel.length) * 100,
+            )}%)`
+          : "—";
+        celula.setAttribute(
+          "aria-label",
+          `${nomeNivel}: ${celula.textContent}`,
+        );
+        linha.appendChild(celula);
+      }
+
+      for (const valor of [
+        new Intl.NumberFormat("pt-BR").format(pontos),
+        titulacao,
+      ]) {
+        const celula = document.createElement("td");
+        celula.textContent = valor;
+        linha.appendChild(celula);
+      }
+
+      corpo.appendChild(linha);
+    }
+
+    if (alunosOrdenados.length === 0) {
+      const linha = document.createElement("tr");
+      const celula = document.createElement("td");
+      celula.colSpan = 9;
+      celula.textContent = "Ainda não há alunos no histórico desta turma.";
+      linha.appendChild(celula);
+      corpo.appendChild(linha);
+    }
+  }
+
+  function atualizarRelatorio() {
+    mostrarResumo();
+    mostrarGrafico();
+    mostrarResultadosPorAluno();
+  }
+  async function carregarRelatorio() {
+    const turmaId = seletorTurma.value;
+    const areaRelatorio = $("relatorio");
+
+    relatorioAtual = null;
+    areaRelatorio.hidden = true;
+
+    if (!turmaId) {
+      mostrarMensagem(
+        "relatorio-msg",
+        turmas.length
+          ? "Selecione uma turma para abrir o relatório."
+          : "Crie sua primeira turma para começar.",
+      );
+      return;
+    }
+
+    mostrarMensagem("relatorio-msg", "Carregando relatório…");
+
+    try {
+      relatorioAtual = await chamarFuncao("report", {
+        class_id: turmaId,
+      }) as Relatorio;
+
+      const turma = turmas.find((item) => item.id === turmaId);
+      $("nome-turma").textContent = turma?.name ?? relatorioAtual.class.name;
+      $("nome-renomear").value = turma?.name ?? relatorioAtual.class.name;
+
+      const arquivada = Boolean(turma?.archived_at);
+      $("estado-turma").textContent = arquivada
+        ? "Arquivada — somente histórico"
+        : "Ativa";
+      $("acoes-turma").hidden = arquivada;
+
+      areaRelatorio.hidden = false;
+      atualizarRelatorio();
+      mostrarMensagem(
+        "relatorio-msg",
+        `Relatório carregado. Alunos com histórico: ${relatorioAtual.students.length}.`,
+      );
+    } catch (erro) {
+      mostrarMensagem(
+        "relatorio-msg",
+        erro instanceof Error ? erro.message : "Não foi possível carregar o relatório.",
+        true,
+      );
+    }
+  }
+
+  async function carregarDados(turmaPreferida = seletorTurma.value) {
+    mostrarMensagem("alunos-msg", "Carregando turmas e alunos…");
+
+    const dados = await chamarFuncao("list");
+    turmas = dados.classes as Turma[];
+    alunos = dados.students as Aluno[];
+
+    atualizarSeletorTurmas(turmaPreferida);
+    mostrarAlunos();
+
+    if (!seletorTurma.value) {
+      const primeiraAtiva = turmas.find((turma) => !turma.archived_at);
+      if (primeiraAtiva) seletorTurma.value = primeiraAtiva.id;
+    }
+
+    await carregarRelatorio();
+  }
+
+  $("form-criar-turma").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const entrada = $<HTMLInputElement>("nova-turma");
+    const botao = $("form-criar-turma").querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+
+    if (botao) botao.disabled = true;
+
+    try {
+      const resultado = await chamarFuncao("create", {
+        name: entrada.value,
+      });
+
+      entrada.value = "";
+      await carregarDados(resultado.class.id);
+      mostrarMensagem("criar-msg", `Turma “${resultado.class.name}” criada.`);
+    } catch (erro) {
+      mostrarMensagem(
+        "criar-msg",
+        erro instanceof Error ? erro.message : "Não foi possível criar a turma.",
+        true,
+      );
+    } finally {
+      if (botao) botao.disabled = false;
+    }
+  });
+
+  $("form-renomear").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    try {
+      await chamarFuncao("rename", {
+        class_id: seletorTurma.value,
+        name: $<HTMLInputElement>("nome-renomear").value,
+      });
+
+      await carregarDados(seletorTurma.value);
+      mostrarMensagem("relatorio-msg", "Nome da turma atualizado.");
+    } catch (erro) {
+      mostrarMensagem(
+        "relatorio-msg",
+        erro instanceof Error ? erro.message : "Não foi possível renomear a turma.",
+        true,
+      );
+    }
+  });
+
+  $("arquivar").addEventListener("click", async () => {
+    const turma = turmas.find((item) => item.id === seletorTurma.value);
+    if (!turma) return;
+
+    const confirmou = window.confirm(
+      `Arquivar a turma “${turma.name}”? Os alunos ficarão sem turma e o histórico será mantido.`,
+    );
+    if (!confirmou) return;
+
+    try {
+      await chamarFuncao("archive", { class_id: turma.id });
+      await carregarDados(turma.id);
+      mostrarMensagem(
+        "relatorio-msg",
+        "Turma arquivada. O histórico das partidas foi mantido.",
+      );
+    } catch (erro) {
+      mostrarMensagem(
+        "relatorio-msg",
+        erro instanceof Error ? erro.message : "Não foi possível arquivar a turma.",
+        true,
+      );
+    }
+  });
+
+  $("atualizar").addEventListener("click", () => {
+    carregarDados().catch((erro) => {
+      mostrarMensagem(
+        "alunos-msg",
+        erro instanceof Error ? erro.message : "Não foi possível atualizar os dados.",
+        true,
+      );
+    });
+  });
+
+  seletorTurma.addEventListener("change", () => carregarRelatorio());
+  for (const id of [
+    "filtro-periodo",
+    "filtro-operacao",
+    "filtro-dificuldade",
+  ]) {
+    $<HTMLSelectElement>(id).addEventListener(
+        "change",
+        atualizarRelatorio,
+    );
+  }
+
+  const { data: sessaoData, error: sessaoErro } =
+    await supabase.auth.getSession();
+
+  if (sessaoErro) {
+    loading.textContent = "Não foi possível verificar seu acesso. Tente novamente.";
+  } else if (!sessaoData.session) {
+    window.location.replace("/login");
+  } else {
+    const usuarioId = sessaoData.session.user.id;
+    const { data: perfil, error: perfilErro } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("user_id", usuarioId)
+      .maybeSingle();
+
+    if (perfilErro) {
+      loading.textContent = "Não foi possível verificar seu perfil.";
+    } else if (perfil?.role !== "teacher") {
+      window.location.replace(perfil?.role === "student" ? "/aluno" : "/login");
+    } else {
+      loading.hidden = true;
+      painel.hidden = false;
+
+      try {
+        await carregarDados();
+      } catch (erro) {
+        mostrarMensagem(
+          "alunos-msg",
+          erro instanceof Error ? erro.message : "Não foi possível carregar as turmas.",
+          true,
+        );
+      }
+    }
+  }
+</script>
+
+<style>
+  .turmas {
+    width: min(100% - 2rem, 76rem);
+    margin-inline: auto;
+    padding: 1.5rem 0 3rem;
+    color: var(--gm-text, #172554);
+  }
+
+  .cabecalho-pagina {
+    margin-bottom: 1.25rem;
+  }
+
+  .cabecalho-pagina a {
+    color: var(--gm-primary, #3158c9);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .cabecalho-pagina a:hover {
+    text-decoration: underline;
+  }
+
+  .cabecalho-pagina h1 {
+    margin: 0.65rem 0 0.25rem;
+  }
+
+  .cabecalho-pagina p,
+  .titulo-secao p,
+  #relatorio > section > p,
+  #grafico-descricao {
+    color: var(--gm-muted, #5b6578);
+  }
+
+  .cartao,
+  #relatorio > section {
+    margin: 1rem 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--gm-border, #d7e0f5);
+    border-radius: 1.1rem;
+    background: var(--gm-surface, #fff);
+    box-shadow: 0 5px 18px rgb(31 45 93 / 6%);
+  }
+
+  .cartao h2,
+  #relatorio h3 {
+    margin-top: 0;
+  }
+
+  #form-criar-turma {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 42rem;
+  }
+
+  .linha-form,
+  #form-renomear {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  input,
+  select {
+    min-height: 2.7rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--gm-border, #cbd5e1);
+    border-radius: 0.65rem;
+    background: #fff;
+    color: var(--gm-text, #172554);
+    font: inherit;
+  }
+
+  #nova-turma {
+    flex: 1 1 14rem;
+  }
+
+  button {
+    min-height: 2.65rem;
+    padding: 0.55rem 0.9rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--gm-primary, #3158c9);
+    color: #fff;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    filter: brightness(0.93);
+  }
+
+  button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #f0ad24;
+    outline-offset: 2px;
+  }
+
+  #atualizar,
+  #form-renomear button {
+    border: 1px solid var(--gm-border, #cbd5e1);
+    background: #edf2ff;
+    color: var(--gm-text, #172554);
+  }
+
+  #arquivar {
+    border: 1px solid #efb5b5;
+    background: #fff1f1;
+    color: #9f2020;
+  }
+
+  .titulo-secao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .titulo-secao h2,
+  .titulo-secao h3 {
+    margin: 0;
+  }
+
+  #criar-msg,
+  #alunos-msg,
+  #relatorio-msg {
+    min-height: 1.2rem;
+    color: var(--gm-muted, #5b6578);
+  }
+
+  .erro {
+    color: #a32626 !important;
+  }
+
+  .tabela-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--gm-border, #e0e7f4);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f5f7ff;
+    color: var(--gm-text, #172554);
+  }
+
+  td select {
+    min-width: 10rem;
+  }
+
+  #selecionar-turma {
+    display: block;
+    width: min(100%, 28rem);
+    margin-top: 0.45rem;
+  }
+
+  .cabecalho-turma {
+    align-items: flex-start;
+    margin: 1.25rem 0;
+  }
+
+  .cabecalho-turma h3 {
+    margin-bottom: 0.45rem;
+    font-size: 1.35rem;
+  }
+
+  #estado-turma {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+    background: #e8f7ed;
+    color: #23683b;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  #acoes-turma {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.65rem;
+  }
+
+    #acoes-turma[hidden] {
+      display: none;
+    }
+
+  #form-renomear label {
+    flex-basis: 100%;
+    color: var(--gm-muted, #5b6578);
+    font-size: 0.9rem;
+  }
+
+  #nome-renomear {
+    width: min(100%, 15rem);
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1rem;
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid var(--gm-border, #d7e0f5);
+    border-radius: 0.9rem;
+  }
+
+  .filtros legend {
+    padding: 0 0.35rem;
+    color: var(--gm-text, #172554);
+    font-weight: 750;
+  }
+
+  .filtros label {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--gm-muted, #5b6578);
+    font-size: 0.9rem;
+  }
+
+  #resumo-turma {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+
+  .resumo-card {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem;
+    border-radius: 0.9rem;
+    background: #f2f5ff;
+  }
+
+  .resumo-card strong {
+    color: var(--gm-primary, #3158c9);
+    font-size: 1.45rem;
+  }
+
+  .resumo-card span {
+    color: var(--gm-muted, #5b6578);
+    font-size: 0.9rem;
+  }
+
+  #relatorio > section[aria-labelledby="titulo-grafico"] {
+    background: #fbfcff;
+  }
+
+  #grafico {
+    min-height: 13rem;
+    overflow-x: auto;
+  }
+
+  #grafico svg {
+    display: block;
+    width: 100%;
+    min-width: 32rem;
+    height: auto;
+  }
+
+  .linha-grade {
+    stroke: #dce3f2;
+    stroke-width: 1;
+  }
+
+  .barra {
+    fill: var(--gm-primary, #3158c9);
+  }
+
+  .rotulo-eixo {
+    fill: #5b6578;
+    font-size: 12px;
+  }
+
+  .rotulo-valor {
+    fill: var(--gm-text, #172554);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 42rem) {
+    .titulo-secao,
+    .cabecalho-turma {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    #acoes-turma {
+      justify-content: flex-start;
+    }
+
+    .filtros label,
+    .filtros select {
+      width: 100%;
+    }
+  }
+</style>
