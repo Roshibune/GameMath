@@ -15,7 +15,7 @@ if (!import.meta.env.DEV) {
 
     <section id="demo-mult">
       <h2>Multiplicação: 5 baús com 4 moedas cada</h2>
-      <BlockScene groups={5} perGroup={4} />
+      <BlockScene groups={3} perGroup={6} />
       <FeedbackPanel />
 
       <div>
@@ -47,7 +47,7 @@ if (!import.meta.env.DEV) {
     const scene = document.querySelector<HTMLElement>("#demo-mult [data-scene]")!;
     const panel = document.querySelector<HTMLElement>("[data-feedback-panel]")!;
 
-    const explanation = "5 baús com 4 moedas cada: 5 × 4 = 20 moedas.";
+    const explanation = "3 caixas com 6 parafusos cada: 3 × 6 = 18 parafusos.";
 
     // Simula o que o servidor devolveria (mesmo formato do AnswerResult).
     const simulations: Record<string, AnswerResult> = {
@@ -56,7 +56,7 @@ if (!import.meta.env.DEV) {
         correct: false,
         explanation,
         feedback: {
-          message: "Opa! Você somou os blocos. Multiplicar é fazer grupos: precisamos de 5 grupos de 4.",
+          message: "Opa! Você somou 3 + 6. Multiplicar é fazer grupos: são 3 grupos de 6 parafusos.",
           animation: "merge_blocks",
         },
       },
@@ -64,7 +64,7 @@ if (!import.meta.env.DEV) {
         correct: false,
         explanation,
         feedback: {
-          message: "Quase lá! Você colocou uma moeda a mais em cada baú. Tire uma de cada e conte de novo!",
+          message: "Quase lá! Você colocou um parafuso a mais em cada caixa. Tire um de cada e conte de novo!",
           animation: "extra_item_each_group",
         },
       },

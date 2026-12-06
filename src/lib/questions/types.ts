@@ -1,5 +1,17 @@
+// Tipos das questões. O modelo completo está explicado no topo de
+// supabase/functions/_shared/question-rules.js.
+
 export type Operation = "multiplication" | "division";
 export type Difficulty = "easy" | "medium" | "hard";
+
+/** Como o aluno responde. */
+export type QuestionType = "multiple_choice" | "numeric_input" | "true_false";
+
+/** Como a pergunta aparece. */
+export type Presentation = "story" | "equation" | "illustration";
+
+/** Qual número da conta o aluno precisa descobrir. */
+export type Unknown = "result" | "a" | "b";
 
 export type ErrorType =
   | "added_instead_of_multiplied"
@@ -16,22 +28,37 @@ export type FeedbackAnimation =
   | "soft_shake"
   | "none";
 
+/** Desenho de apoio: grupos de blocos ou de figuras (ilustração). */
+export interface SceneContent {
+  theme: string;
+  groups: number;
+  per_group: number | null;
+  total?: number;
+  /** Figura da ilustração (chave de ILLUSTRATIONS). Sem item, desenha blocos. */
+  item?: string;
+}
+
+/** Conta escrita mostrada ao aluno. null = o número que falta. */
+export interface EquationContent {
+  a: number | null;
+  b: number | null;
+  result: number | null;
+  op: "×" | "÷";
+}
+
 /** Vai para o navegador (coluna questions.content). Nunca coloque gabarito aqui. */
 export interface PublicQuestionContent {
-  schema_version: 1;
-  scene: {
-    theme: string;
-    groups: number;
-    per_group: number | null;
-    total?: number;
-  };
-  options: { id: string; text: string; image?: string }[];
+  schema_version: 1 | 2;
+  presentation?: Presentation;
+  equation?: EquationContent;
+  scene?: SceneContent;
+  options?: { id: string; text: string; image?: string }[];
 }
 
 /** Só o servidor lê (coluna question_answers.answer_key). */
 export interface AnswerKey {
-  correct_option_id: string;
-  check: { a: number; b: number; op: "*" | "/" };
+  correct_option_id?: string;
+  check: { a: number; b: number; op: "*" | "/"; unknown?: Unknown };
   distractors: Record<
     string,
     {
@@ -39,9 +66,10 @@ export interface AnswerKey {
       feedback: { message: string; animation: FeedbackAnimation };
     }
   >;
+  fallback_feedback?: { message: string; animation: FeedbackAnimation };
 }
 
-/** Retorno esperado da validação no servidor (a combinar com Integrantes 1 e 2). */
+/** Retorno da função check-answer. */
 export interface AnswerResult {
   correct: boolean;
   explanation: string;
@@ -53,12 +81,15 @@ export interface PublicQuestion {
   id: string;
   operation: Operation;
   difficulty: Difficulty;
-  question_type: "multiple_choice";
+  question_type: QuestionType;
   prompt: string;
   content: PublicQuestionContent;
 }
 
-/** Uma resposta dada pelo aluno durante a partida. */
+/**
+ * Uma resposta dada pelo aluno durante a partida.
+ * option_id é o id da alternativa ou, nas perguntas de digitar, o número digitado.
+ */
 export interface SubmittedAnswer {
   question_id: string;
   option_id: string;

@@ -1,0 +1,46 @@
+{
+  "id": "00000000-0000-4000-8000-000000000029",
+  "operation": "multiplication",
+  "difficulty": "medium",
+  "question_type": "true_false",
+  "is_active": true,
+  "prompt": "Olhe a conta com atenção. Ela está certa?",
+  "explanation": "7 × 6 = 42, porque 6 × 7 também dá 42. A conta está certa.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "story",
+    "equation": {
+      "a": 7,
+      "b": 6,
+      "result": 42,
+      "op": "×"
+    },
+    "options": [
+      {
+        "id": "true",
+        "text": "Verdadeiro"
+      },
+      {
+        "id": "false",
+        "text": "Falso"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 7,
+      "b": 6,
+      "op": "*"
+    },
+    "correct_option_id": "true",
+    "distractors": {
+      "false": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Confira de novo: 7 × 6 = 42. A conta está certa!",
+          "animation": "soft_shake"
+        }
+      }
+    }
+  }
+}

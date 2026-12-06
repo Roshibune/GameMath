@@ -1,0 +1,51 @@
+{
+  "id": "00000000-0000-4000-8000-000000000026",
+  "operation": "multiplication",
+  "difficulty": "easy",
+  "question_type": "true_false",
+  "is_active": true,
+  "prompt": "Olhe a conta com atenção. Ela está certa?",
+  "explanation": "2 × 8 é o mesmo que 8 + 8 = 16. Então 2 × 8 = 18 está errado.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "story",
+    "equation": {
+      "a": 2,
+      "b": 8,
+      "result": 18,
+      "op": "×"
+    },
+    "scene": {
+      "theme": "default",
+      "groups": 2,
+      "per_group": 8
+    },
+    "options": [
+      {
+        "id": "true",
+        "text": "Verdadeiro"
+      },
+      {
+        "id": "false",
+        "text": "Falso"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 2,
+      "b": 8,
+      "op": "*"
+    },
+    "correct_option_id": "false",
+    "distractors": {
+      "true": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Confira: 2 × 8 = 16, e não 18. A conta está errada.",
+          "animation": "soft_shake"
+        }
+      }
+    }
+  }
+}

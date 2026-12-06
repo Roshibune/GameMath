@@ -22,6 +22,12 @@
   box-sizing: border-box;
 }
 
+/* Elementos escondidos com o atributo hidden ficam escondidos de verdade,
+   mesmo quando uma classe define display (ex.: botões com display: inline-flex). */
+[hidden] {
+  display: none !important;
+}
+
 html {
   min-width: 320px;
   font-size: 100%;

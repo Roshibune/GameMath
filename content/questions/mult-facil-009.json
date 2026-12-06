@@ -1,0 +1,58 @@
+{
+  "id": "00000000-0000-4000-8000-000000000025",
+  "operation": "multiplication",
+  "difficulty": "easy",
+  "question_type": "numeric_input",
+  "is_active": true,
+  "prompt": "Descubra o número que falta na conta.",
+  "explanation": "3 × 5 é o mesmo que 5 + 5 + 5 = 15.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "equation",
+    "equation": {
+      "a": 3,
+      "b": 5,
+      "result": null,
+      "op": "×"
+    },
+    "scene": {
+      "theme": "default",
+      "groups": 3,
+      "per_group": 5
+    }
+  },
+  "answer_key": {
+    "check": {
+      "a": 3,
+      "b": 5,
+      "op": "*"
+    },
+    "distractors": {
+      "8": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 3 + 5. Multiplicar é juntar 3 grupos de 5.",
+          "animation": "merge_blocks"
+        }
+      },
+      "10": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou um grupo a menos. São 3 grupos de 5.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "18": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um item a mais em cada grupo. São 5 em cada um.",
+          "animation": "extra_item_each_group"
+        }
+      }
+    },
+    "fallback_feedback": {
+      "message": "Quase! Conte os 3 grupos de 5 blocos, um por um.",
+      "animation": "soft_shake"
+    }
+  }
+}

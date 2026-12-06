@@ -59,6 +59,7 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
           tabindex="-1"
           data-prompt
         ></h2>
+        <div id="conta-escrita" class="equation" data-equation hidden></div>
         <div class="scene" data-scene role="img"></div>
         <div
           class="options"
@@ -177,10 +178,11 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
   import { clearFeedback, renderFeedback } from "../../../lib/feedback-panel";
   import { fetchGameQuestions, GAME_SIZE } from "../../../lib/questions/api";
   import { checkAnswer, submitAttempt } from "../../../lib/questions/server";
-  import { renderScene } from "../../../lib/scene";
   import {
     lockOptions,
     renderQuestion,
+    revealScene,
+    unlockOptions,
     type QuestionView,
   } from "../../../lib/question-view";
   import type {
@@ -218,6 +220,7 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
 
   const view: QuestionView = {
     prompt: document.querySelector<HTMLElement>("[data-prompt]")!,
+    equation: document.querySelector<HTMLElement>("[data-equation]")!,
     scene: document.querySelector<HTMLElement>("[data-scene]")!,
     options: document.querySelector<HTMLElement>("[data-options]")!,
   };
@@ -312,16 +315,8 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
     btnProxima.hidden = true;
     clearFeedback(painelFeedback);
 
-    renderQuestion(view, pergunta, (optionId) => responder(pergunta, optionId));
-  }
-
-  // Libera as alternativas de novo (usado quando a conferência falha).
-  function destravarAlternativas() {
-    delete view.options.dataset.locked;
-    view.options.querySelectorAll<HTMLButtonElement>(".option").forEach((botao) => {
-      botao.removeAttribute("aria-disabled");
-      delete botao.dataset.state;
-    });
+    // A resposta é o id da alternativa ou, nas perguntas de digitar, o número digitado.
+    renderQuestion(view, pergunta, (resposta) => responder(pergunta, resposta));
   }
 
   // ---------- Responder ----------
@@ -342,7 +337,7 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
         animation: "none",
         explanation: "",
       });
-      destravarAlternativas();
+      unlockOptions(view);
       respondendo = false;
       return;
     }
@@ -352,11 +347,9 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
     const exibir = buildFeedback(resultado, ultimaMensagemAcerto);
     if (resultado.correct) ultimaMensagemAcerto = exibir.message;
 
-    // Divisão começa como "monte" (não revela a resposta);
-    // depois de responder, a cena mostra os grupos.
-    if (pergunta.operation === "division") {
-      renderScene(view.scene, pergunta.content.scene, "groups");
-    }
+    // Divisão (e conta com número faltando) começa como "monte", sem revelar
+    // a resposta; depois de responder, o desenho mostra os grupos.
+    revealScene(view, pergunta);
 
     renderFeedback(painelFeedback, exibir);
     await playFeedback(view.scene, exibir.animation);

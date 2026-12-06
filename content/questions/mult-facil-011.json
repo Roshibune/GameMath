@@ -1,0 +1,68 @@
+{
+  "id": "00000000-0000-4000-8000-000000000027",
+  "operation": "multiplication",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "São 3 cestas com 4 maçãs em cada uma. Quantas maçãs há ao todo?",
+  "explanation": "3 cestas com 4 maçãs: 3 × 4 = 12 maçãs.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "illustration",
+    "scene": {
+      "theme": "default",
+      "groups": 3,
+      "per_group": 4,
+      "item": "maca"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "7"
+      },
+      {
+        "id": "b",
+        "text": "12"
+      },
+      {
+        "id": "c",
+        "text": "15"
+      },
+      {
+        "id": "d",
+        "text": "8"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 3,
+      "b": 4,
+      "op": "*"
+    },
+    "correct_option_id": "b",
+    "distractors": {
+      "a": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 3 + 4. Multiplicar é juntar 3 grupos de 4.",
+          "animation": "merge_blocks"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um item a mais em cada grupo. São 4 em cada um.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou um grupo a menos. São 3 grupos de 4.",
+          "animation": "extra_item_each_group"
+        }
+      }
+    }
+  }
+}

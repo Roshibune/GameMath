@@ -1,0 +1,69 @@
+{
+  "id": "00000000-0000-4000-8000-000000000127",
+  "operation": "division",
+  "difficulty": "easy",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Os 10 biscoitos vão ser repartidos igualmente entre 2 crianças. Quantos biscoitos cada uma ganha?",
+  "explanation": "10 biscoitos repartidos entre 2 crianças: 10 ÷ 2 = 5 biscoitos para cada.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "illustration",
+    "scene": {
+      "theme": "default",
+      "groups": 2,
+      "per_group": 5,
+      "total": 10,
+      "item": "biscoito"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "8"
+      },
+      {
+        "id": "b",
+        "text": "2"
+      },
+      {
+        "id": "c",
+        "text": "5"
+      },
+      {
+        "id": "d",
+        "text": "6"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 10,
+      "b": 2,
+      "op": "/"
+    },
+    "correct_option_id": "c",
+    "distractors": {
+      "a": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (10 - 2 = 8). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      },
+      "b": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 2 é o número de grupos. Falta descobrir quanto vai em cada um.",
+          "animation": "regroup"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 2 × 6 = 12, e não 10.",
+          "animation": "regroup"
+        }
+      }
+    }
+  }
+}

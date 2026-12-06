@@ -1,0 +1,46 @@
+{
+  "id": "00000000-0000-4000-8000-000000000132",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "true_false",
+  "is_active": true,
+  "prompt": "Olhe a conta com atenção. Ela está certa?",
+  "explanation": "96 ÷ 6 = 16, porque 6 × 16 = 60 + 36 = 96. A conta está certa.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "story",
+    "equation": {
+      "a": 96,
+      "b": 6,
+      "result": 16,
+      "op": "÷"
+    },
+    "options": [
+      {
+        "id": "true",
+        "text": "Verdadeiro"
+      },
+      {
+        "id": "false",
+        "text": "Falso"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 96,
+      "b": 6,
+      "op": "/"
+    },
+    "correct_option_id": "true",
+    "distractors": {
+      "false": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Confira de novo: 6 × 16 = 96. A conta está certa!",
+          "animation": "soft_shake"
+        }
+      }
+    }
+  }
+}

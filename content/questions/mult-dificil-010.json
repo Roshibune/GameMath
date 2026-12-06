@@ -1,0 +1,46 @@
+{
+  "id": "00000000-0000-4000-8000-000000000032",
+  "operation": "multiplication",
+  "difficulty": "hard",
+  "question_type": "true_false",
+  "is_active": true,
+  "prompt": "Olhe a conta com atenção. Ela está certa?",
+  "explanation": "12 × 5 = 60 (10 × 5 = 50 e 2 × 5 = 10). Então 12 × 5 = 50 está errado.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "story",
+    "equation": {
+      "a": 12,
+      "b": 5,
+      "result": 50,
+      "op": "×"
+    },
+    "options": [
+      {
+        "id": "true",
+        "text": "Verdadeiro"
+      },
+      {
+        "id": "false",
+        "text": "Falso"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 12,
+      "b": 5,
+      "op": "*"
+    },
+    "correct_option_id": "false",
+    "distractors": {
+      "true": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Confira: 12 × 5 = 10 × 5 + 2 × 5 = 50 + 10 = 60.",
+          "animation": "soft_shake"
+        }
+      }
+    }
+  }
+}

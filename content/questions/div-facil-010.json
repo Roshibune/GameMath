@@ -1,0 +1,52 @@
+{
+  "id": "00000000-0000-4000-8000-000000000126",
+  "operation": "division",
+  "difficulty": "easy",
+  "question_type": "true_false",
+  "is_active": true,
+  "prompt": "Olhe a conta com atenção. Ela está certa?",
+  "explanation": "Repartindo 12 em 4 grupos iguais, cada grupo fica com 3. A conta está certa.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "story",
+    "equation": {
+      "a": 12,
+      "b": 4,
+      "result": 3,
+      "op": "÷"
+    },
+    "scene": {
+      "theme": "default",
+      "groups": 4,
+      "per_group": 3,
+      "total": 12
+    },
+    "options": [
+      {
+        "id": "true",
+        "text": "Verdadeiro"
+      },
+      {
+        "id": "false",
+        "text": "Falso"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 12,
+      "b": 4,
+      "op": "/"
+    },
+    "correct_option_id": "true",
+    "distractors": {
+      "false": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Confira de novo: 12 ÷ 4 = 3, porque 4 × 3 = 12. A conta está certa!",
+          "animation": "soft_shake"
+        }
+      }
+    }
+  }
+}

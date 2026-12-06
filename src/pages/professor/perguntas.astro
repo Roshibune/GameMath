@@ -2,14 +2,31 @@
 import Layout from "../../layouts/Layout.astro";
 import {
   DIFFICULTY_LABELS,
+  ILLUSTRATIONS,
   LIMITS,
   OPERATION_LABELS,
+  PRESENTATION_LABELS,
+  QUESTION_TYPE_LABELS,
+  UNKNOWN_LABELS,
 } from "../../../supabase/functions/_shared/question-rules.js";
+import "../../styles/feedback.css";
+import "../../styles/game.css";
 import "../../styles/perguntas.css";
 
 // Área de perguntas do professor (Integrante 4).
 // Toda gravação passa pela função teacher-questions, que valida no servidor.
 // Em desenvolvimento, ?mock=1 usa o Supabase falso (src/lib/supabase.mock.ts).
+
+const APRESENTACAO_AJUDA: Record<string, string> = {
+  story: "Uma situação do dia a dia em texto.",
+  equation: "A conta aparece escrita, com um número faltando.",
+  illustration: "Figuras organizadas em grupos e uma pergunta curta.",
+};
+const RESPOSTA_AJUDA: Record<string, string> = {
+  multiple_choice: "O aluno escolhe uma entre 3 ou 4 alternativas.",
+  numeric_input: "O aluno digita o número da resposta.",
+  true_false: "O aluno diz se a conta mostrada está certa ou errada.",
+};
 ---
 
 <Layout title="Perguntas — Painel do professor — GameMath">
@@ -28,6 +45,9 @@ import "../../styles/perguntas.css";
         <a href="/professor" class="perg-link-sec">Voltar ao painel</a>
       </div>
 
+      <!-- Avisos de diagnóstico (função fora do ar, banco oficial vazio...) -->
+      <div id="perg-aviso" class="perg-aviso" role="alert" hidden></div>
+
       <!-- Resumo do banco -->
       <section class="perg-card" aria-labelledby="perg-resumo-titulo">
         <h2 id="perg-resumo-titulo">Perguntas ativas para a sua turma</h2>
@@ -36,6 +56,10 @@ import "../../styles/perguntas.css";
           categoria, para as partidas variarem.
         </p>
         <div id="perg-resumo" class="perg-resumo"></div>
+        <p class="perg-atalhos">
+          <button type="button" class="perg-sec" id="perg-ver-rascunhos">Ver meus rascunhos</button>
+          <button type="button" class="perg-sec" id="perg-ver-oficiais">Ver perguntas oficiais</button>
+        </p>
       </section>
 
       <!-- Formulário -->
@@ -67,6 +91,36 @@ import "../../styles/perguntas.css";
             </label>
           </div>
 
+          <fieldset class="perg-escolhas">
+            <legend>Como a pergunta aparece</legend>
+            <div class="perg-cartoes">
+              {
+                Object.entries(PRESENTATION_LABELS).map(([v, l], i) => (
+                  <label class="perg-cartao">
+                    <input type="radio" name="presentation" value={v} checked={i === 0} />
+                    <span class="perg-cartao-titulo">{l}</span>
+                    <span class="perg-cartao-ajuda">{APRESENTACAO_AJUDA[v]}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="perg-escolhas">
+            <legend>Como o aluno responde</legend>
+            <div class="perg-cartoes">
+              {
+                Object.entries(QUESTION_TYPE_LABELS).map(([v, l], i) => (
+                  <label class="perg-cartao">
+                    <input type="radio" name="question_type" value={v} checked={i === 0} />
+                    <span class="perg-cartao-titulo">{l}</span>
+                    <span class="perg-cartao-ajuda">{RESPOSTA_AJUDA[v]}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
           <label class="perg-campo">
             <span>Enunciado</span>
             <textarea
@@ -77,7 +131,7 @@ import "../../styles/perguntas.css";
               aria-describedby="perg-prompt-ajuda"
             ></textarea>
             <small id="perg-prompt-ajuda" class="perg-mut">
-              Uma situação do dia a dia, com frases curtas.{" "}
+              <span data-ajuda-prompt>Uma situação do dia a dia, com frases curtas.</span>{" "}
               <span data-contador="prompt"></span>
             </small>
           </label>
@@ -90,7 +144,7 @@ import "../../styles/perguntas.css";
                 type="number"
                 inputmode="numeric"
                 min="1"
-                max="100"
+                max={LIMITS.maxNumber}
                 aria-label="Primeiro número da conta"
               />
               <span id="perg-sinal" class="perg-sinal" aria-hidden="true">×</span>
@@ -99,24 +153,65 @@ import "../../styles/perguntas.css";
                 type="number"
                 inputmode="numeric"
                 min="1"
-                max="100"
+                max={LIMITS.maxNumber}
                 aria-label="Segundo número da conta"
               />
               <span aria-hidden="true">=</span>
               <output id="perg-resultado" class="perg-resultado" aria-live="polite">?</output>
             </div>
             <small id="perg-conta-ajuda" class="perg-mut"></small>
-            <button type="button" id="perg-sugerir" class="perg-sec">
-              Sugerir alternativas erradas
-            </button>
+
+            <div class="perg-linha" data-so-equacao hidden>
+              <label class="perg-campo">
+                <span>Qual número o aluno precisa descobrir?</span>
+                <select name="unknown">
+                  {
+                    Object.entries(UNKNOWN_LABELS).map(([v, l]) => (
+                      <option value={v}>{l}</option>
+                    ))
+                  }
+                </select>
+              </label>
+            </div>
+
+            <div class="perg-linha" data-desenho>
+              <label class="perg-check" data-so-sem-ilustracao>
+                <input type="checkbox" name="show_scene" checked />
+                Mostrar desenho de apoio (blocos em grupos)
+              </label>
+              <label class="perg-campo" data-so-ilustracao hidden>
+                <span>Figura da ilustração</span>
+                <select name="scene_item">
+                  {
+                    Object.entries(ILLUSTRATIONS).map(([v, f]) => (
+                      <option value={v}>{f.emoji} {f.label}</option>
+                    ))
+                  }
+                </select>
+              </label>
+            </div>
+            <small id="perg-desenho-aviso" class="perg-mut" hidden></small>
           </fieldset>
 
-          <fieldset class="perg-alternativas">
+          <!-- Prévia: o que o aluno vai ver -->
+          <section class="perg-previa" aria-labelledby="perg-previa-titulo">
+            <h3 id="perg-previa-titulo">Prévia para o aluno</h3>
+            <p id="perg-previa-prompt" class="perg-previa-prompt"></p>
+            <div id="perg-previa-conta" class="equation" hidden></div>
+            <div id="perg-previa-cena" class="scene" role="img" hidden></div>
+            <p id="perg-previa-resposta" class="perg-mut"></p>
+          </section>
+
+          <!-- Respostas: escolher alternativa -->
+          <fieldset class="perg-alternativas" data-resposta="multiple_choice">
             <legend>Alternativas</legend>
             <p class="perg-mut">
               Marque a correta. Em cada errada, escolha o erro que ela representa
               e escreva uma mensagem curta e acolhedora para o aluno.
             </p>
+            <button type="button" class="perg-sec" data-sugerir>
+              Sugerir alternativas erradas
+            </button>
             <div id="perg-opcoes"></div>
             <div class="perg-opcoes-acoes">
               <button type="button" id="perg-add-opcao" class="perg-sec">
@@ -126,6 +221,65 @@ import "../../styles/perguntas.css";
                 Remover a última
               </button>
             </div>
+          </fieldset>
+
+          <!-- Respostas: digitar o número -->
+          <fieldset class="perg-alternativas" data-resposta="numeric_input" hidden>
+            <legend>Resposta digitada</legend>
+            <p class="perg-mut">
+              Resposta certa (calculada pela conta): <strong id="perg-certa-digitada">?</strong>.
+              Cadastre os erros mais comuns para o aluno receber uma dica específica.
+            </p>
+            <button type="button" class="perg-sec" data-sugerir>
+              Sugerir erros comuns
+            </button>
+            <div id="perg-erros"></div>
+            <div class="perg-opcoes-acoes">
+              <button type="button" id="perg-add-erro" class="perg-sec">
+                Adicionar erro comum
+              </button>
+              <button type="button" id="perg-rem-erro" class="perg-sec">
+                Remover o último
+              </button>
+            </div>
+            <label class="perg-campo">
+              <span>Mensagem para as outras respostas erradas</span>
+              <input
+                type="text"
+                name="fallback_feedback"
+                maxlength={LIMITS.feedback}
+                placeholder="Ex.: Quase! Conte grupo por grupo e tente de novo."
+              />
+            </label>
+          </fieldset>
+
+          <!-- Respostas: verdadeiro ou falso -->
+          <fieldset class="perg-alternativas" data-resposta="true_false" hidden>
+            <legend>Verdadeiro ou falso</legend>
+            <div class="perg-linha">
+              <label class="perg-campo">
+                <span>Resultado mostrado na conta</span>
+                <input
+                  name="tf_shown_value"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max={LIMITS.maxNumber}
+                />
+              </label>
+              <div class="perg-campo">
+                <span>Preencher com</span>
+                <div class="perg-opcoes-acoes">
+                  <button type="button" class="perg-sec" id="perg-tf-certo">Resultado certo</button>
+                  <button type="button" class="perg-sec" id="perg-tf-errado">Um resultado errado</button>
+                </div>
+              </div>
+            </div>
+            <p class="perg-tf-resposta" id="perg-tf-resposta" aria-live="polite"></p>
+            <label class="perg-campo">
+              <span>Mensagem para quem errar</span>
+              <input type="text" name="tf_feedback" maxlength={LIMITS.feedback} />
+            </label>
           </fieldset>
 
           <label class="perg-campo">
@@ -150,7 +304,7 @@ import "../../styles/perguntas.css";
               Salvar como rascunho
             </button>
             <button type="button" id="perg-cancelar" class="perg-sec" hidden>
-              Cancelar edição
+              Fechar e começar outra
             </button>
           </div>
           <p id="perg-form-msg" class="perg-msg" role="status" aria-live="polite"></p>
@@ -159,17 +313,19 @@ import "../../styles/perguntas.css";
 
       <!-- Lista -->
       <section class="perg-card" aria-labelledby="perg-lista-titulo">
-        <h2 id="perg-lista-titulo">Banco de perguntas</h2>
+        <div class="perg-lista-topo">
+          <h2 id="perg-lista-titulo">Banco de perguntas</h2>
+          <button type="button" id="perg-recarregar" class="perg-sec">Atualizar lista</button>
+        </div>
+
+        <div class="perg-abas" role="group" aria-label="Mostrar perguntas">
+          <button type="button" class="perg-aba" data-origem="all" aria-pressed="true">Todas</button>
+          <button type="button" class="perg-aba" data-origem="drafts" aria-pressed="false">Meus rascunhos</button>
+          <button type="button" class="perg-aba" data-origem="mine" aria-pressed="false">Minhas perguntas</button>
+          <button type="button" class="perg-aba" data-origem="official" aria-pressed="false">Oficiais</button>
+        </div>
 
         <div class="perg-filtros" role="group" aria-label="Filtrar perguntas">
-          <label class="perg-campo">
-            <span>Mostrar</span>
-            <select id="filtro-origem">
-              <option value="all">Todas</option>
-              <option value="mine" selected>Minhas perguntas</option>
-              <option value="official">Perguntas oficiais</option>
-            </select>
-          </label>
           <label class="perg-campo">
             <span>Operação</span>
             <select id="filtro-operacao">
@@ -192,6 +348,17 @@ import "../../styles/perguntas.css";
               }
             </select>
           </label>
+          <label class="perg-campo">
+            <span>Formato</span>
+            <select id="filtro-tipo">
+              <option value="all">Todos</option>
+              {
+                Object.entries(QUESTION_TYPE_LABELS).map(([v, l]) => (
+                  <option value={v}>{l}</option>
+                ))
+              }
+            </select>
+          </label>
         </div>
 
         <p id="perg-lista-msg" class="perg-msg" role="status" aria-live="polite"></p>
@@ -204,12 +371,16 @@ import "../../styles/perguntas.css";
     import {
       DIFFICULTY_LABELS,
       ERROR_TYPE_LABELS,
-      ERROR_TYPES_BY_OPERATION,
+      errorTypesFor,
       LIMITS,
       MIN_ACTIVE_PER_CATEGORY,
       OPERATION_LABELS,
+      PRESENTATION_LABELS,
+      QUESTION_TYPE_LABELS,
       questionFromForm,
       suggestDistractors,
+      suggestExplanation,
+      suggestWrongResult,
       validateQuestion,
     } from "../../../supabase/functions/_shared/question-rules.js";
     import {
@@ -220,8 +391,19 @@ import "../../styles/perguntas.css";
       TeacherQuestionsError,
       type QuestionForm,
       type TeacherQuestion,
+      type TeacherQuestionsSummary,
     } from "../../lib/questions/teacher";
-    import type { Difficulty, ErrorType, Operation } from "../../lib/questions/types";
+    import { renderEquation } from "../../lib/question-view";
+    import { renderScene, sceneModeForQuestion } from "../../lib/scene";
+    import type {
+      Difficulty,
+      ErrorType,
+      Operation,
+      Presentation,
+      PublicQuestion,
+      QuestionType,
+      Unknown,
+    } from "../../lib/questions/types";
 
     const usarMock =
       import.meta.env.DEV &&
@@ -231,26 +413,53 @@ import "../../styles/perguntas.css";
       ? await import("../../lib/supabase.mock")
       : await import("../../lib/supabase");
 
+    type Linha = { text: string; error_type: ErrorType; feedback: string };
+
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const LETRAS = ["A", "B", "C", "D"];
 
     const form = $<HTMLFormElement>("perg-form");
     const campo = <T extends HTMLElement>(name: string) =>
       form.elements.namedItem(name) as unknown as T;
+    const radio = (name: string) =>
+      form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? "";
     const opcoesEl = $("perg-opcoes");
+    const errosEl = $("perg-erros");
     const formMsg = $("perg-form-msg");
     const listaMsg = $("perg-lista-msg");
 
     let perguntas: TeacherQuestion[] = [];
+    let resumo: TeacherQuestionsSummary | null = null;
     let editandoId: string | null = null;
+    let destacarId: string | null = null;
+    type Origem = "all" | "drafts" | "mine" | "official";
+    let origemAtual: Origem = "all";
+
+    const NOMES_ORIGEM: Record<Origem, string> = {
+      all: "Todas",
+      drafts: "Meus rascunhos",
+      mine: "Minhas perguntas",
+      official: "Oficiais",
+    };
+
+    function escolherOrigem(origem: Origem, rolar = false) {
+      origemAtual = origem;
+      document.querySelectorAll<HTMLButtonElement>(".perg-aba").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.origem === origem));
+      });
+      desenharLista();
+      if (rolar) $("perg-lista-titulo").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     // ---------- Acesso ----------
     async function verificarProfessor(): Promise<boolean> {
+      // Modo de teste: entra como professor falso (?mock=1&user=2 para o segundo professor).
       if (usarMock) {
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) {
-          await supabase.auth.signInWithPassword({ email: "prof@teste.com", password: "1234" });
-        }
+        const u = new URLSearchParams(location.search).get("user");
+        await supabase.auth.signInWithPassword({
+          email: u === "2" ? "prof2@teste.com" : "prof@teste.com",
+          password: "1234",
+        });
       }
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
@@ -273,122 +482,146 @@ import "../../styles/perguntas.css";
       return true;
     }
 
-    // ---------- Alternativas do formulário ----------
-    function operacaoAtual(): Operation {
-      return campo<HTMLSelectElement>("operation").value as Operation;
-    }
+    // ---------- Leitura do formulário ----------
+    const operacaoAtual = () => campo<HTMLSelectElement>("operation").value as Operation;
+    const tipoAtual = () => (radio("question_type") || "multiple_choice") as QuestionType;
+    const apresentacaoAtual = () => (radio("presentation") || "story") as Presentation;
+    const faltaAtual = (): Unknown =>
+      apresentacaoAtual() === "equation" && tipoAtual() !== "true_false"
+        ? (campo<HTMLSelectElement>("unknown").value as Unknown)
+        : "result";
 
-    function opcoesDeErro(operation: Operation, selecionado: ErrorType) {
-      return ERROR_TYPES_BY_OPERATION[operation].map((tipo: ErrorType) => {
+    function opcoesDeErro(selecionado: ErrorType) {
+      const validos: ErrorType[] = errorTypesFor(operacaoAtual(), faltaAtual());
+      const atual = validos.includes(selecionado) ? selecionado : "other";
+      return validos.map((tipo) => {
         const op = document.createElement("option");
         op.value = tipo;
         op.textContent = ERROR_TYPE_LABELS[tipo];
-        op.selected = tipo === selecionado;
+        op.selected = tipo === atual;
         return op;
       });
     }
 
-    function linhaOpcao(i: number, dados: QuestionForm["options"][number], correta: boolean) {
+    function campoTexto(rotulo: string, nome: string, valor: string, max: number, numerico = false) {
+      const label = document.createElement("label");
+      label.className = "perg-campo";
+      const span = document.createElement("span");
+      span.textContent = rotulo;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.name = nome;
+      input.maxLength = max;
+      input.value = valor;
+      if (numerico) input.inputMode = "numeric";
+      label.append(span, input);
+      return label;
+    }
+
+    function campoTipoErro(rotulo: string, nome: string, valor: ErrorType) {
+      const label = document.createElement("label");
+      label.className = "perg-campo";
+      const span = document.createElement("span");
+      span.textContent = rotulo;
+      const select = document.createElement("select");
+      select.name = nome;
+      select.append(...opcoesDeErro(valor ?? "other"));
+      label.append(span, select);
+      return label;
+    }
+
+    // Alternativas (escolher alternativa)
+    function linhaOpcao(i: number, dados: Linha, correta: boolean) {
       const linha = document.createElement("div");
       linha.className = "perg-opcao";
       linha.dataset.index = String(i);
+      linha.dataset.correta = String(correta);
 
       const topo = document.createElement("div");
       topo.className = "perg-opcao-topo";
+      const texto = campoTexto(`Alternativa ${LETRAS[i]}`, `opt-text-${i}`, dados.text ?? "", LIMITS.optionText, true);
+      texto.className = "perg-opcao-texto";
 
       const radioLabel = document.createElement("label");
       radioLabel.className = "perg-correta";
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "correct_index";
-      radio.value = String(i);
-      radio.checked = correta;
-      radio.setAttribute("aria-label", `Alternativa ${LETRAS[i]} é a correta`);
-      radioLabel.append(radio, ` Correta`);
-
-      const textoLabel = document.createElement("label");
-      textoLabel.className = "perg-opcao-texto";
-      const textoSpan = document.createElement("span");
-      textoSpan.textContent = `Alternativa ${LETRAS[i]}`;
-      const texto = document.createElement("input");
-      texto.type = "text";
-      texto.name = `opt-text-${i}`;
-      texto.maxLength = LIMITS.optionText;
-      texto.inputMode = "numeric";
-      texto.value = dados.text ?? "";
-      textoLabel.append(textoSpan, texto);
-
-      topo.append(textoLabel, radioLabel);
+      const r = document.createElement("input");
+      r.type = "radio";
+      r.name = "correct_index";
+      r.value = String(i);
+      r.checked = correta;
+      r.setAttribute("aria-label", `Alternativa ${LETRAS[i]} é a correta`);
+      radioLabel.append(r, " Correta");
+      topo.append(texto, radioLabel);
 
       const erro = document.createElement("div");
       erro.className = "perg-opcao-erro";
-
-      const tipoLabel = document.createElement("label");
-      tipoLabel.className = "perg-campo";
-      const tipoSpan = document.createElement("span");
-      tipoSpan.textContent = `Erro que a alternativa ${LETRAS[i]} representa`;
-      const tipo = document.createElement("select");
-      tipo.name = `opt-type-${i}`;
-      tipo.append(...opcoesDeErro(operacaoAtual(), dados.error_type ?? "other"));
-      tipoLabel.append(tipoSpan, tipo);
-
-      const fbLabel = document.createElement("label");
-      fbLabel.className = "perg-campo";
-      const fbSpan = document.createElement("span");
-      fbSpan.textContent = `Mensagem para o aluno (alternativa ${LETRAS[i]})`;
-      const fb = document.createElement("input");
-      fb.type = "text";
-      fb.name = `opt-feedback-${i}`;
-      fb.maxLength = LIMITS.feedback;
-      fb.value = dados.feedback ?? "";
-      fbLabel.append(fbSpan, fb);
-
-      erro.append(tipoLabel, fbLabel);
+      erro.append(
+        campoTipoErro(`Erro que a alternativa ${LETRAS[i]} representa`, `opt-type-${i}`, dados.error_type),
+        campoTexto(`Mensagem para o aluno (alternativa ${LETRAS[i]})`, `opt-feedback-${i}`, dados.feedback ?? "", LIMITS.feedback),
+      );
       erro.hidden = correta;
-      linha.dataset.correta = String(correta);
       linha.append(topo, erro);
       return linha;
     }
 
-    function desenharOpcoes(opcoes: QuestionForm["options"], corretaIndex: number) {
+    function desenharOpcoes(opcoes: Linha[], corretaIndex: number) {
       opcoesEl.replaceChildren(...opcoes.map((o, i) => linhaOpcao(i, o, i === corretaIndex)));
       $<HTMLButtonElement>("perg-add-opcao").disabled = opcoes.length >= LIMITS.maxOptions;
       $<HTMLButtonElement>("perg-rem-opcao").disabled = opcoes.length <= LIMITS.minOptions;
     }
 
+    // Erros comuns (digitar a resposta)
+    function linhaErro(i: number, dados: Linha) {
+      const linha = document.createElement("div");
+      linha.className = "perg-opcao perg-erro";
+      const topo = document.createElement("div");
+      topo.className = "perg-opcao-erro perg-erro-linha";
+      topo.append(
+        campoTexto(`Resposta errada ${i + 1}`, `err-text-${i}`, dados.text ?? "", 6, true),
+        campoTipoErro(`Erro da resposta ${i + 1}`, `err-type-${i}`, dados.error_type),
+      );
+      linha.append(topo, campoTexto(`Mensagem para quem responder isso (${i + 1})`, `err-feedback-${i}`, dados.feedback ?? "", LIMITS.feedback));
+      return linha;
+    }
+
+    function desenharErros(erros: Linha[]) {
+      errosEl.replaceChildren(...erros.map((e, i) => linhaErro(i, e)));
+      $<HTMLButtonElement>("perg-add-erro").disabled = erros.length >= LIMITS.maxCommonErrors;
+      $<HTMLButtonElement>("perg-rem-erro").disabled = erros.length === 0;
+    }
+
+    function lerLinhas(prefixo: "opt" | "err", container: HTMLElement): Linha[] {
+      return [...container.querySelectorAll(".perg-opcao")].map((_, i) => ({
+        text: campo<HTMLInputElement>(`${prefixo}-text-${i}`).value,
+        error_type: campo<HTMLSelectElement>(`${prefixo}-type-${i}`).value as ErrorType,
+        feedback: campo<HTMLInputElement>(`${prefixo}-feedback-${i}`).value,
+      }));
+    }
+
     function lerFormulario(): QuestionForm {
-      const linhas = [...opcoesEl.querySelectorAll<HTMLElement>(".perg-opcao")];
       const marcada = form.querySelector<HTMLInputElement>('input[name="correct_index"]:checked');
       return {
         operation: operacaoAtual(),
         difficulty: campo<HTMLSelectElement>("difficulty").value as Difficulty,
         prompt: campo<HTMLTextAreaElement>("prompt").value,
         explanation: campo<HTMLTextAreaElement>("explanation").value,
+        question_type: tipoAtual(),
+        presentation: apresentacaoAtual(),
+        unknown: faltaAtual(),
         a: campo<HTMLInputElement>("a").value,
         b: campo<HTMLInputElement>("b").value,
+        show_scene: campo<HTMLInputElement>("show_scene").checked,
+        scene_item: campo<HTMLSelectElement>("scene_item").value,
         correct_index: marcada ? Number(marcada.value) : -1,
-        options: linhas.map((_, i) => ({
-          text: campo<HTMLInputElement>(`opt-text-${i}`).value,
-          error_type: campo<HTMLSelectElement>(`opt-type-${i}`).value as ErrorType,
-          feedback: campo<HTMLInputElement>(`opt-feedback-${i}`).value,
-        })),
+        options: lerLinhas("opt", opcoesEl),
+        common_errors: lerLinhas("err", errosEl),
+        fallback_feedback: campo<HTMLInputElement>("fallback_feedback").value,
+        tf_shown_value: campo<HTMLInputElement>("tf_shown_value").value,
+        tf_feedback: campo<HTMLInputElement>("tf_feedback").value,
       };
     }
 
-    function preencherFormulario(dados: QuestionForm) {
-      campo<HTMLSelectElement>("operation").value = dados.operation;
-      campo<HTMLSelectElement>("difficulty").value = dados.difficulty;
-      campo<HTMLTextAreaElement>("prompt").value = dados.prompt;
-      campo<HTMLTextAreaElement>("explanation").value = dados.explanation;
-      campo<HTMLInputElement>("a").value = String(dados.a ?? "");
-      campo<HTMLInputElement>("b").value = String(dados.b ?? "");
-      const opcoes = dados.options.length
-        ? dados.options
-        : formularioVazio(dados.operation).options;
-      desenharOpcoes(opcoes, dados.correct_index);
-      atualizarConta();
-      atualizarChecklist();
-    }
+    const linhaVazia = (): Linha => ({ text: "", error_type: "other", feedback: "" });
 
     function formularioVazio(operation: Operation = "multiplication"): QuestionForm {
       return {
@@ -396,36 +629,157 @@ import "../../styles/perguntas.css";
         difficulty: "easy",
         prompt: "",
         explanation: "",
+        question_type: "multiple_choice",
+        presentation: "story",
+        unknown: "result",
         a: "",
         b: "",
+        show_scene: true,
+        scene_item: "maca",
         correct_index: 0,
-        options: Array.from({ length: 4 }, () => ({
-          text: "",
-          error_type: "other" as ErrorType,
-          feedback: "",
-        })),
+        options: Array.from({ length: 4 }, linhaVazia),
+        common_errors: [],
+        fallback_feedback: "",
+        tf_shown_value: "",
+        tf_feedback: "",
       };
     }
 
-    // ---------- Conta, contadores e checklist ----------
-    function atualizarConta() {
-      const operation = operacaoAtual();
+    function marcarRadio(name: string, valor: string) {
+      form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((r) => {
+        r.checked = r.value === valor;
+      });
+    }
+
+    function preencherFormulario(dados: QuestionForm) {
+      campo<HTMLSelectElement>("operation").value = dados.operation;
+      campo<HTMLSelectElement>("difficulty").value = dados.difficulty;
+      marcarRadio("presentation", dados.presentation ?? "story");
+      marcarRadio("question_type", dados.question_type ?? "multiple_choice");
+      campo<HTMLSelectElement>("unknown").value = dados.unknown ?? "result";
+      campo<HTMLTextAreaElement>("prompt").value = dados.prompt;
+      campo<HTMLTextAreaElement>("explanation").value = dados.explanation;
+      campo<HTMLInputElement>("a").value = String(dados.a ?? "");
+      campo<HTMLInputElement>("b").value = String(dados.b ?? "");
+      campo<HTMLInputElement>("show_scene").checked = dados.show_scene ?? true;
+      campo<HTMLSelectElement>("scene_item").value = dados.scene_item || "maca";
+      campo<HTMLInputElement>("fallback_feedback").value = dados.fallback_feedback ?? "";
+      campo<HTMLInputElement>("tf_shown_value").value = String(dados.tf_shown_value ?? "");
+      campo<HTMLInputElement>("tf_feedback").value = dados.tf_feedback ?? "";
+      const opcoes = dados.options?.length ? dados.options : formularioVazio().options;
+      desenharOpcoes(opcoes, dados.options?.length ? dados.correct_index : 0);
+      desenharErros(dados.common_errors ?? []);
+      atualizarTudo();
+    }
+
+    // ---------- Partes que dependem das escolhas ----------
+    function numeros() {
       const a = Number(campo<HTMLInputElement>("a").value);
       const b = Number(campo<HTMLInputElement>("b").value);
+      const ok = Number.isInteger(a) && Number.isInteger(b) && a > 0 && b > 0;
+      const op = operacaoAtual();
+      const fato = ok ? (op === "division" ? a / b : a * b) : NaN;
+      const falta = faltaAtual();
+      const resposta = !Number.isInteger(fato) ? NaN : falta === "a" ? a : falta === "b" ? b : fato;
+      return { a, b, ok, fato, resposta };
+    }
+
+    function atualizarConta() {
+      const operation = operacaoAtual();
+      const { ok, fato, resposta } = numeros();
       $("perg-sinal").textContent = operation === "division" ? "÷" : "×";
-      const ajuda = $("perg-conta-ajuda");
-      const saida = $("perg-resultado");
-      ajuda.textContent =
+      $("perg-conta-ajuda").textContent =
         operation === "division"
           ? "Total ÷ número de grupos (ou tamanho de cada grupo). A divisão precisa ser exata."
-          : "Número de grupos × quantidade em cada grupo. Resultado até 100.";
+          : "Número de grupos × quantidade em cada grupo.";
+      $("perg-resultado").textContent = !ok ? "?" : Number.isInteger(fato) ? String(fato) : "não é exata";
+      $("perg-certa-digitada").textContent = Number.isInteger(resposta) ? String(resposta) : "?";
+    }
 
-      let resultado: number | null = null;
-      if (Number.isInteger(a) && Number.isInteger(b) && a > 0 && b > 0) {
-        resultado = operation === "division" ? a / b : a * b;
+    function atualizarVisibilidade() {
+      const tipo = tipoAtual();
+      const apresentacao = apresentacaoAtual();
+      form.querySelectorAll<HTMLElement>("[data-resposta]").forEach((el) => {
+        el.hidden = el.dataset.resposta !== tipo;
+      });
+      const mostraFalta = apresentacao === "equation" && tipo !== "true_false";
+      form.querySelector<HTMLElement>("[data-so-equacao]")!.hidden = !mostraFalta;
+      form.querySelector<HTMLElement>("[data-so-ilustracao]")!.hidden = apresentacao !== "illustration";
+      form.querySelector<HTMLElement>("[data-so-sem-ilustracao]")!.hidden = apresentacao === "illustration";
+
+      const aviso = $("perg-desenho-aviso");
+      const escondeDesenho = operacaoAtual() === "division" && faltaAtual() === "a";
+      aviso.hidden = !escondeDesenho;
+      aviso.textContent = escondeDesenho
+        ? "Nesta conta o desenho mostraria a resposta, então ele não aparece para o aluno."
+        : "";
+
+      const ajudaPrompt = form.querySelector<HTMLElement>("[data-ajuda-prompt]")!;
+      ajudaPrompt.textContent =
+        apresentacao === "equation"
+          ? "Uma frase curta, como “Descubra o número que falta.”"
+          : apresentacao === "illustration"
+          ? "Uma pergunta curta sobre as figuras, como “Quantas maçãs há ao todo?”"
+          : tipo === "true_false"
+          ? "Uma frase como “Esta conta está certa?”"
+          : "Uma situação do dia a dia, com frases curtas.";
+    }
+
+    function atualizarVerdadeiroFalso() {
+      const el = $("perg-tf-resposta");
+      const { fato } = numeros();
+      const mostrado = Number(campo<HTMLInputElement>("tf_shown_value").value);
+      const temValor = campo<HTMLInputElement>("tf_shown_value").value.trim() !== "";
+      if (!Number.isInteger(fato) || !temValor) {
+        el.textContent = "Preencha a conta e o resultado mostrado.";
+        return;
       }
-      saida.textContent =
-        resultado === null ? "?" : Number.isInteger(resultado) ? String(resultado) : "não é exata";
+      el.textContent =
+        mostrado === fato
+          ? `A conta mostrada está certa: a resposta certa é “Verdadeiro”.`
+          : `A conta mostrada está errada (o certo é ${fato}): a resposta certa é “Falso”.`;
+    }
+
+    // Os tipos de erro dependem da operação e de qual número falta.
+    function redesenharTiposDeErro() {
+      const dados = lerFormulario();
+      desenharOpcoes(dados.options, Math.max(0, dados.correct_index));
+      desenharErros(dados.common_errors);
+    }
+
+    function atualizarPrevia() {
+      const dados = lerFormulario();
+      const q = questionFromForm(dados, { isActive: true });
+      const publica = { ...q, id: "previa" } as unknown as PublicQuestion;
+      $("perg-previa-prompt").textContent = q.prompt || "(o enunciado aparece aqui)";
+
+      const conta = $("perg-previa-conta");
+      const { ok, fato } = numeros();
+      if (q.content.equation && ok && Number.isInteger(fato)) renderEquation(conta, q.content.equation);
+      else conta.hidden = true;
+
+      const cena = $("perg-previa-cena");
+      const cenaOk =
+        q.content.scene &&
+        ok &&
+        Number.isInteger(fato) &&
+        (q.content.scene.per_group ?? 0) > 0 &&
+        q.content.scene.groups * (q.content.scene.per_group ?? 0) <= LIMITS.maxBlocks;
+      if (cenaOk) {
+        cena.hidden = false;
+        renderScene(cena, q.content.scene, sceneModeForQuestion(publica));
+      } else {
+        cena.hidden = true;
+        cena.replaceChildren();
+      }
+
+      const opcoes = (q.content.options ?? []).map((o: { text: string }) => o.text || "…");
+      $("perg-previa-resposta").textContent =
+        q.question_type === "numeric_input"
+          ? "O aluno digita o número e aperta Responder."
+          : q.question_type === "true_false"
+          ? "O aluno escolhe: Verdadeiro ou Falso."
+          : `Alternativas: ${opcoes.join(" · ")}`;
     }
 
     function atualizarContadores() {
@@ -441,7 +795,6 @@ import "../../styles/perguntas.css";
     }
 
     function atualizarChecklist() {
-      atualizarContadores();
       const lista = $("perg-checklist");
       const problemas = problemasDoFormulario();
       lista.replaceChildren();
@@ -464,8 +817,16 @@ import "../../styles/perguntas.css";
       lista.append(titulo, ul);
     }
 
-    // As regras usam ids a, b, c, d; na tela as alternativas aparecem como A, B, C, D.
-    // Os tipos de erro aparecem com o nome amigável (ex.: "Somou em vez de multiplicar").
+    function atualizarTudo() {
+      atualizarVisibilidade();
+      atualizarConta();
+      atualizarVerdadeiroFalso();
+      atualizarContadores();
+      atualizarPrevia();
+      atualizarChecklist();
+    }
+
+    // As regras usam ids a, b, c, d e nomes técnicos; aqui viram textos amigáveis.
     function traduzir(problema: string): string {
       return problema
         .replace(/"([a-d])"/g, (_, id: string) => `“${id.toUpperCase()}”`)
@@ -490,17 +851,23 @@ import "../../styles/perguntas.css";
       }
     }
 
+    function aviso(texto: string | null) {
+      const el = $("perg-aviso");
+      el.hidden = !texto;
+      el.textContent = texto ?? "";
+    }
+
     // ---------- Modo edição ----------
-    function iniciarEdicao(q: TeacherQuestion | null, copia = false) {
+    function iniciarEdicao(q: TeacherQuestion | null, copia = false, rolar = true) {
       editandoId = q && !copia ? q.id : null;
       const titulo = $("perg-form-titulo");
-      const aviso = $("perg-form-aviso");
+      const avisoForm = $("perg-form-aviso");
       $("perg-cancelar").hidden = !q;
       mensagem(formMsg, "");
 
-      if (!q) {
+      if (!q || !q.form) {
         titulo.textContent = "Nova pergunta";
-        aviso.hidden = true;
+        avisoForm.hidden = true;
         preencherFormulario(formularioVazio(operacaoAtual()));
         return;
       }
@@ -508,18 +875,19 @@ import "../../styles/perguntas.css";
       preencherFormulario(q.form);
       if (copia) {
         titulo.textContent = "Nova pergunta (cópia)";
-        aviso.hidden = false;
-        aviso.textContent =
-          "Esta é uma cópia. Ajuste o que quiser; a pergunta original não muda.";
+        avisoForm.hidden = false;
+        avisoForm.textContent = "Esta é uma cópia. Ajuste o que quiser; a pergunta original não muda.";
       } else {
-        titulo.textContent = "Editar pergunta";
-        aviso.hidden = false;
-        aviso.textContent = q.is_active
+        titulo.textContent = q.is_active ? "Editar pergunta ativa" : "Editar rascunho";
+        avisoForm.hidden = false;
+        avisoForm.textContent = q.is_active
           ? "Esta pergunta está ativa. Ao salvar como rascunho, ela sai das próximas partidas."
-          : "Esta pergunta está inativa.";
+          : "Este rascunho não aparece para os alunos até ser ativado.";
       }
-      titulo.scrollIntoView({ behavior: "smooth", block: "start" });
-      titulo.focus({ preventScroll: true });
+      if (rolar) {
+        titulo.scrollIntoView({ behavior: "smooth", block: "start" });
+        titulo.focus({ preventScroll: true });
+      }
     }
 
     // ---------- Resumo ----------
@@ -540,11 +908,32 @@ import "../../styles/perguntas.css";
           const s = document.createElement("span");
           s.textContent = `${OPERATION_LABELS[op]} · ${DIFFICULTY_LABELS[d]}`;
           const m = document.createElement("small");
-          m.textContent = minhas ? `${minhas} sua(s)` : "só oficiais";
+          m.textContent = `${doGrupo.length - minhas} oficiais · ${minhas} suas`;
           box.append(b, s, m);
           alvo.append(box);
         }
       }
+
+      const oficiais = resumo?.official_active ?? perguntas.filter((q) => q.origin === "official").length;
+      aviso(
+        oficiais === 0
+          ? "Nenhuma pergunta oficial ativa foi encontrada no banco. Alguém do grupo precisa carregar o banco oficial no Supabase (arquivo supabase/seeds/questions.sql; veja docs/publicacao.md)."
+          : null,
+      );
+
+      // Mostra as quantidades nas abas, para o professor achar os rascunhos.
+      const qtd: Record<Origem, number> = {
+        all: perguntas.length,
+        drafts: perguntas.filter((q) => q.origin === "mine" && !q.is_active).length,
+        mine: perguntas.filter((q) => q.origin === "mine").length,
+        official: perguntas.filter((q) => q.origin === "official").length,
+      };
+      document.querySelectorAll<HTMLButtonElement>(".perg-aba").forEach((b) => {
+        const k = b.dataset.origem as Origem;
+        b.textContent = `${NOMES_ORIGEM[k]} (${qtd[k]})`;
+      });
+      $("perg-ver-rascunhos").textContent = `Ver meus rascunhos (${qtd.drafts})`;
+      $("perg-ver-oficiais").textContent = `Ver perguntas oficiais (${qtd.official})`;
     }
 
     // ---------- Lista ----------
@@ -565,18 +954,71 @@ import "../../styles/perguntas.css";
       return b;
     }
 
+    function detalhesDaPergunta(q: TeacherQuestion) {
+      const detalhes = document.createElement("details");
+      const sumario = document.createElement("summary");
+      sumario.textContent = "Ver resposta, mensagens e explicação";
+      detalhes.append(sumario);
+      const f = q.form;
+      if (!f) return detalhes;
+
+      const sinal = f.operation === "division" ? "÷" : "×";
+      const fato = f.operation === "division" ? Number(f.a) / Number(f.b) : Number(f.a) * Number(f.b);
+      const conta = document.createElement("p");
+      conta.textContent = `Conta: ${f.a} ${sinal} ${f.b} = ${Number.isFinite(fato) ? fato : "?"}`;
+      detalhes.append(conta);
+
+      const ol = document.createElement("ul");
+      ol.className = "perg-detalhe-opcoes";
+      const item = (texto: string, certa = false) => {
+        const li = document.createElement("li");
+        li.dataset.correta = String(certa);
+        li.textContent = texto;
+        ol.append(li);
+      };
+      if (f.question_type === "multiple_choice") {
+        f.options.forEach((o, i) => {
+          const certa = i === f.correct_index;
+          item(
+            certa
+              ? `${LETRAS[i]}) ${o.text} — correta`
+              : `${LETRAS[i]}) ${o.text} — ${ERROR_TYPE_LABELS[o.error_type] ?? "erro"}: ${o.feedback || "(sem mensagem)"}`,
+            certa,
+          );
+        });
+      } else if (f.question_type === "numeric_input") {
+        const falta = f.unknown ?? "result";
+        const certa = falta === "a" ? f.a : falta === "b" ? f.b : fato;
+        item(`Resposta certa: ${certa}`, true);
+        f.common_errors.forEach((e) => item(`${e.text} — ${ERROR_TYPE_LABELS[e.error_type] ?? "erro"}: ${e.feedback || "(sem mensagem)"}`));
+        item(`Outras respostas: ${f.fallback_feedback || "(sem mensagem)"}`);
+      } else {
+        const certo = Number(f.tf_shown_value) === fato;
+        item(`Conta mostrada: ${f.a} ${sinal} ${f.b} = ${f.tf_shown_value} → resposta certa: ${certo ? "Verdadeiro" : "Falso"}`, true);
+        item(`Mensagem para quem errar: ${f.tf_feedback || "(sem mensagem)"}`);
+      }
+      const exp = document.createElement("p");
+      exp.textContent = `Explicação: ${f.explanation || "(vazia)"}`;
+      detalhes.append(ol, exp);
+      return detalhes;
+    }
+
     function itemDaLista(q: TeacherQuestion): HTMLLIElement {
       const li = document.createElement("li");
       li.className = "perg-item";
+      li.id = `pergunta-${q.id}`;
       li.dataset.ativa = String(q.is_active);
+      if (q.id === destacarId) li.dataset.destaque = "true";
 
       const selos = document.createElement("div");
       selos.className = "perg-selos";
       selos.append(
-        selo(OPERATION_LABELS[q.operation], q.operation),
-        selo(DIFFICULTY_LABELS[q.difficulty], q.difficulty),
+        selo(OPERATION_LABELS[q.operation] ?? q.operation, q.operation),
+        selo(DIFFICULTY_LABELS[q.difficulty] ?? q.difficulty, q.difficulty),
+        selo(PRESENTATION_LABELS[q.presentation] ?? q.presentation, "formato"),
+        selo(QUESTION_TYPE_LABELS[q.question_type] ?? q.question_type, "formato"),
         selo(q.origin === "mine" ? "Minha" : "Oficial", q.origin),
-        selo(q.is_active ? "Ativa" : "Inativa", q.is_active ? "ativa" : "inativa"),
+        selo(q.is_active ? "Ativa" : "Rascunho", q.is_active ? "ativa" : "inativa"),
       );
       if (q.used) selos.append(selo("Já usada em partidas", "usada"));
 
@@ -584,43 +1026,19 @@ import "../../styles/perguntas.css";
       enunciado.className = "perg-enunciado";
       enunciado.textContent = q.prompt;
 
-      // Detalhes: alternativas, correta e explicação (só o professor vê).
-      const detalhes = document.createElement("details");
-      const resumo = document.createElement("summary");
-      resumo.textContent = "Ver alternativas e explicação";
-      const ol = document.createElement("ol");
-      ol.className = "perg-detalhe-opcoes";
-      q.form.options.forEach((o, i) => {
-        const item = document.createElement("li");
-        const correta = i === q.form.correct_index;
-        item.dataset.correta = String(correta);
-        item.textContent = correta
-          ? `${o.text} — correta`
-          : `${o.text} — ${ERROR_TYPE_LABELS[o.error_type] ?? "erro"}: ${o.feedback || "(sem mensagem)"}`;
-        ol.append(item);
-      });
-      const exp = document.createElement("p");
-      exp.textContent = `Explicação: ${q.form.explanation || "(vazia)"}`;
-      detalhes.append(resumo, ol, exp);
+      li.append(selos, enunciado, detalhesDaPergunta(q));
 
-      const acoes = document.createElement("div");
-      acoes.className = "perg-item-acoes";
-
-      if (q.origin === "mine") {
-        if (!q.used) acoes.append(botao("Editar", () => iniciarEdicao(q)));
-        acoes.append(
-          botao(q.is_active ? "Desativar" : "Ativar", () => alternarAtiva(q), !q.is_active ? false : true),
-        );
-        if (!q.used && !q.is_active) acoes.append(botao("Excluir", () => excluir(q)));
-      }
-      acoes.append(botao("Duplicar", () => iniciarEdicao(q, true)));
-
-      li.append(selos, enunciado, detalhes);
       if (q.origin === "mine" && !q.is_active && q.problems.length) {
         const falta = document.createElement("p");
         falta.className = "perg-falta";
         falta.textContent = `Para ativar, falta: ${q.problems.slice(0, 3).map(traduzir).join("; ")}.`;
         li.append(falta);
+      }
+      if (!q.has_answer) {
+        const nota = document.createElement("p");
+        nota.className = "perg-falta";
+        nota.textContent = "Falta o gabarito desta pergunta no banco. Ela não pode ser usada até ser salva de novo.";
+        li.append(nota);
       }
       if (q.used) {
         const nota = document.createElement("p");
@@ -628,32 +1046,47 @@ import "../../styles/perguntas.css";
         nota.textContent = "Já apareceu em partidas: fica guardada no histórico e não pode ser alterada. Use Duplicar para criar uma versão nova.";
         li.append(nota);
       }
+
+      const acoes = document.createElement("div");
+      acoes.className = "perg-item-acoes";
+      if (q.origin === "mine") {
+        if (!q.used && q.form) acoes.append(botao(q.is_active ? "Editar" : "Abrir rascunho", () => iniciarEdicao(q), q.is_active));
+        acoes.append(botao(q.is_active ? "Desativar" : "Ativar", () => alternarAtiva(q), q.is_active));
+        if (!q.used && !q.is_active) acoes.append(botao("Excluir", () => excluir(q)));
+      }
+      if (q.form) acoes.append(botao("Duplicar", () => iniciarEdicao(q, true)));
       li.append(acoes);
       return li;
     }
 
     function desenharLista() {
-      const origem = $<HTMLSelectElement>("filtro-origem").value;
+      const origem = origemAtual;
       const operacao = $<HTMLSelectElement>("filtro-operacao").value;
       const dificuldade = $<HTMLSelectElement>("filtro-dificuldade").value;
+      const tipo = $<HTMLSelectElement>("filtro-tipo").value;
       const visiveis = perguntas.filter(
         (q) =>
-          (origem === "all" || q.origin === origem) &&
+          (origem === "all" ||
+            (origem === "drafts" ? q.origin === "mine" && !q.is_active : q.origin === origem)) &&
           (operacao === "all" || q.operation === operacao) &&
-          (dificuldade === "all" || q.difficulty === dificuldade),
+          (dificuldade === "all" || q.difficulty === dificuldade) &&
+          (tipo === "all" || q.question_type === tipo),
       );
-      // Minhas primeiro; dentro de cada grupo, as mais recentes antes.
+      // Rascunhos primeiro, depois as minhas ativas, depois as oficiais; as mais recentes antes.
+      const ordem = (q: TeacherQuestion) => (q.origin === "mine" ? (q.is_active ? 1 : 0) : 2);
       visiveis.sort(
-        (x, y) =>
-          (x.origin === "mine" ? 0 : 1) - (y.origin === "mine" ? 0 : 1) ||
-          y.updated_at.localeCompare(x.updated_at),
+        (x, y) => ordem(x) - ordem(y) || String(y.updated_at ?? "").localeCompare(String(x.updated_at ?? "")),
       );
       $("perg-lista").replaceChildren(...visiveis.map(itemDaLista));
       if (visiveis.length === 0) {
         mensagem(
           listaMsg,
-          origem === "mine"
+          origem === "drafts"
+            ? "Você não tem rascunhos com esses filtros."
+            : origem === "mine"
             ? "Você ainda não cadastrou perguntas com esses filtros."
+            : origem === "official"
+            ? "Nenhuma pergunta oficial ativa com esses filtros."
             : "Nenhuma pergunta com esses filtros.",
         );
       } else {
@@ -664,12 +1097,19 @@ import "../../styles/perguntas.css";
     async function carregar() {
       mensagem(listaMsg, "Carregando perguntas…");
       try {
-        const { questions } = await listTeacherQuestions(supabase);
-        perguntas = questions;
+        const resposta = await listTeacherQuestions(supabase);
+        perguntas = Array.isArray(resposta?.questions) ? resposta.questions : [];
+        resumo = resposta?.summary ?? null;
         desenharResumo();
         desenharLista();
+        if (destacarId) {
+          document.getElementById(`pergunta-${destacarId}`)?.scrollIntoView({ block: "nearest" });
+        }
       } catch (e) {
+        perguntas = [];
+        $("perg-lista").replaceChildren();
         mostrarErro(listaMsg, e);
+        aviso(e instanceof TeacherQuestionsError ? e.message : "Não foi possível carregar as perguntas.");
       }
     }
 
@@ -678,6 +1118,7 @@ import "../../styles/perguntas.css";
       mensagem(listaMsg, q.is_active ? "Desativando…" : "Ativando…");
       try {
         await setTeacherQuestionActive(supabase, q.id, !q.is_active);
+        destacarId = q.id;
         await carregar();
         mensagem(
           listaMsg,
@@ -704,10 +1145,17 @@ import "../../styles/perguntas.css";
     }
 
     // ---------- Eventos do formulário ----------
-    form.addEventListener("input", () => {
-      atualizarConta();
+    form.addEventListener("input", (ev) => {
+      const alvo = ev.target as HTMLElement;
+      if (alvo instanceof HTMLInputElement && (alvo.name === "a" || alvo.name === "b")) {
+        atualizarConta();
+      }
+      atualizarVerdadeiroFalso();
+      atualizarContadores();
+      atualizarPrevia();
       atualizarChecklist();
     });
+
     form.addEventListener("change", (ev) => {
       const alvo = ev.target as HTMLElement;
       if (alvo instanceof HTMLInputElement && alvo.name === "correct_index") {
@@ -717,69 +1165,107 @@ import "../../styles/perguntas.css";
           linha.querySelector<HTMLElement>(".perg-opcao-erro")!.hidden = correta;
         });
       }
-      if (alvo instanceof HTMLSelectElement && alvo.name === "operation") {
-        // Os tipos de erro mudam conforme a operação.
-        const dados = lerFormulario();
-        const validos = ERROR_TYPES_BY_OPERATION[dados.operation];
-        dados.options = dados.options.map((o) => ({
-          ...o,
-          error_type: validos.includes(o.error_type) ? o.error_type : "other",
-        }));
-        desenharOpcoes(dados.options, dados.correct_index);
+      const nome = (alvo as HTMLInputElement).name;
+      if (["operation", "unknown", "presentation", "question_type"].includes(nome)) {
+        redesenharTiposDeErro();
       }
-      atualizarConta();
-      atualizarChecklist();
+      atualizarTudo();
     });
 
-    $("perg-sugerir").addEventListener("click", () => {
+    function sugerirAlternativas() {
       const dados = lerFormulario();
-      const a = Number(dados.a);
-      const b = Number(dados.b);
-      const resultado = dados.operation === "division" ? a / b : a * b;
-      const sugestoes = suggestDistractors(dados.operation, a, b);
-      if (!Number.isInteger(resultado) || resultado <= 0 || sugestoes.length < 2) {
+      const { a, b, resposta } = numeros();
+      const sugestoes = suggestDistractors(dados.operation, a, b, dados.unknown);
+      if (!Number.isInteger(resposta) || resposta <= 0 || sugestoes.length < 2) {
         mensagem(formMsg, "Preencha primeiro uma conta válida (com divisão exata).", "erro");
-        return;
+        return false;
       }
-      // Coloca a correta numa posição sorteada, para não ficar sempre na mesma letra.
-      const total = Math.min(LIMITS.maxOptions, sugestoes.length + 1);
-      const posicao = Math.floor(Math.random() * total);
-      const erradas = sugestoes.slice(0, total - 1).map((s: { text: string; error_type: ErrorType; feedback: string }) => ({
-        text: s.text,
-        error_type: s.error_type,
-        feedback: s.feedback,
-      }));
-      const opcoes = [...erradas];
-      opcoes.splice(posicao, 0, { text: String(resultado), error_type: "other", feedback: "" });
-      desenharOpcoes(opcoes, posicao);
+      if (dados.question_type === "numeric_input") {
+        desenharErros(sugestoes.map((s: Linha) => ({ text: s.text, error_type: s.error_type, feedback: s.feedback })));
+        if (!dados.fallback_feedback.trim()) {
+          campo<HTMLInputElement>("fallback_feedback").value =
+            dados.unknown !== "result"
+              ? "Quase! Coloque o seu número no lugar do ? e confira se a conta fica certa."
+              : dados.operation === "division"
+              ? "Quase! Lembre: dividir é repartir em partes iguais."
+              : "Quase! Conte grupo por grupo para chegar ao total.";
+        }
+      } else {
+        // Coloca a correta numa posição sorteada, para não ficar sempre na mesma letra.
+        const total = Math.min(LIMITS.maxOptions, sugestoes.length + 1);
+        const posicao = Math.floor(Math.random() * total);
+        const opcoes: Linha[] = sugestoes
+          .slice(0, total - 1)
+          .map((s: Linha) => ({ text: s.text, error_type: s.error_type, feedback: s.feedback }));
+        opcoes.splice(posicao, 0, { text: String(resposta), error_type: "other", feedback: "" });
+        desenharOpcoes(opcoes, posicao);
+      }
       if (!dados.explanation.trim()) {
-        campo<HTMLTextAreaElement>("explanation").value =
-          dados.operation === "division"
-            ? `${a} ÷ ${b} = ${resultado}.`
-            : `${a} × ${b} = ${resultado}.`;
+        campo<HTMLTextAreaElement>("explanation").value = suggestExplanation(dados.operation, a, b);
       }
-      atualizarChecklist();
-      mensagem(formMsg, "Alternativas sugeridas. Revise as mensagens antes de salvar.", "ok");
+      atualizarTudo();
+      mensagem(formMsg, "Sugestões preenchidas. Revise as mensagens antes de salvar.", "ok");
+      return true;
+    }
+
+    form.querySelectorAll<HTMLButtonElement>("[data-sugerir]").forEach((b) =>
+      b.addEventListener("click", sugerirAlternativas),
+    );
+
+    $("perg-tf-certo").addEventListener("click", () => {
+      const { fato } = numeros();
+      if (!Number.isInteger(fato)) return mensagem(formMsg, "Preencha primeiro uma conta válida.", "erro");
+      campo<HTMLInputElement>("tf_shown_value").value = String(fato);
+      if (!campo<HTMLInputElement>("tf_feedback").value.trim()) {
+        campo<HTMLInputElement>("tf_feedback").value = "Confira de novo: essa conta está certa!";
+      }
+      atualizarTudo();
+    });
+
+    $("perg-tf-errado").addEventListener("click", () => {
+      const { a, b, fato } = numeros();
+      const errado = suggestWrongResult(operacaoAtual(), a, b);
+      if (!Number.isInteger(errado)) return mensagem(formMsg, "Preencha primeiro uma conta válida.", "erro");
+      campo<HTMLInputElement>("tf_shown_value").value = String(errado);
+      if (!campo<HTMLInputElement>("tf_feedback").value.trim()) {
+        const sinal = operacaoAtual() === "division" ? "÷" : "×";
+        campo<HTMLInputElement>("tf_feedback").value = `Confira: ${a} ${sinal} ${b} = ${fato}, e não ${errado}.`;
+      }
+      atualizarTudo();
     });
 
     $("perg-add-opcao").addEventListener("click", () => {
       const dados = lerFormulario();
       if (dados.options.length >= LIMITS.maxOptions) return;
-      dados.options.push({ text: "", error_type: "other", feedback: "" });
-      desenharOpcoes(dados.options, dados.correct_index);
-      atualizarChecklist();
+      dados.options.push(linhaVazia());
+      desenharOpcoes(dados.options, Math.max(0, dados.correct_index));
+      atualizarTudo();
     });
 
     $("perg-rem-opcao").addEventListener("click", () => {
       const dados = lerFormulario();
       if (dados.options.length <= LIMITS.minOptions) return;
       dados.options.pop();
-      const correta = dados.correct_index >= dados.options.length ? 0 : dados.correct_index;
+      const correta = dados.correct_index >= dados.options.length ? 0 : Math.max(0, dados.correct_index);
       desenharOpcoes(dados.options, correta);
-      atualizarChecklist();
+      atualizarTudo();
+    });
+
+    $("perg-add-erro").addEventListener("click", () => {
+      const dados = lerFormulario();
+      if (dados.common_errors.length >= LIMITS.maxCommonErrors) return;
+      desenharErros([...dados.common_errors, linhaVazia()]);
+      atualizarTudo();
+    });
+
+    $("perg-rem-erro").addEventListener("click", () => {
+      const dados = lerFormulario();
+      desenharErros(dados.common_errors.slice(0, -1));
+      atualizarTudo();
     });
 
     $("perg-cancelar").addEventListener("click", () => iniciarEdicao(null));
+    $("perg-recarregar").addEventListener("click", () => void carregar());
 
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -792,35 +1278,51 @@ import "../../styles/perguntas.css";
         return;
       }
 
-      const botoes = form.querySelectorAll<HTMLButtonElement>("button");
+      const botoes = form.querySelectorAll<HTMLButtonElement>(".perg-acoes button");
       botoes.forEach((b) => (b.disabled = true));
       mensagem(formMsg, "Salvando…");
       try {
-        await saveTeacherQuestion(supabase, dados, ativar, editandoId ?? undefined);
-        const texto = ativar
-          ? "Pergunta salva e ativada! Ela já pode aparecer nas partidas da sua turma."
-          : "Rascunho salvo. Ele não aparece para os alunos até ser ativado.";
-        iniciarEdicao(null);
-        mensagem(formMsg, texto, "ok");
-        $<HTMLSelectElement>("filtro-origem").value = "mine";
+        const salvo = await saveTeacherQuestion(supabase, dados, ativar, editandoId ?? undefined);
+        destacarId = salvo.id;
+        origemAtual = ativar ? "mine" : "drafts";
         await carregar();
+        escolherOrigem(origemAtual);
+
+        if (ativar) {
+          iniciarEdicao(null, false, false);
+          mensagem(formMsg, "Pergunta salva e ativada! Ela já pode aparecer nas partidas da sua turma.", "ok");
+        } else {
+          // O rascunho continua aberto no formulário, para seguir editando.
+          const salva = perguntas.find((q) => q.id === salvo.id);
+          if (salva) iniciarEdicao(salva, false, false);
+          else editandoId = salvo.id;
+          mensagem(
+            formMsg,
+            "Rascunho salvo. Ele continua aberto aqui e aparece em “Meus rascunhos”. Os alunos só veem depois de ativado.",
+            "ok",
+          );
+        }
       } catch (e) {
         mostrarErro(formMsg, e);
       } finally {
         botoes.forEach((b) => (b.disabled = false));
-        desenharOpcoes(lerFormulario().options, Math.max(0, lerFormulario().correct_index));
       }
     });
 
-    for (const id of ["filtro-origem", "filtro-operacao", "filtro-dificuldade"]) {
+    for (const id of ["filtro-operacao", "filtro-dificuldade", "filtro-tipo"]) {
       $(id).addEventListener("change", desenharLista);
     }
+    document.querySelectorAll<HTMLButtonElement>(".perg-aba").forEach((b) =>
+      b.addEventListener("click", () => escolherOrigem(b.dataset.origem as Origem)),
+    );
+    $("perg-ver-rascunhos").addEventListener("click", () => escolherOrigem("drafts", true));
+    $("perg-ver-oficiais").addEventListener("click", () => escolherOrigem("official", true));
 
     // ---------- Início ----------
     if (await verificarProfessor()) {
       $("perg-loading").hidden = true;
       $("perg-area").hidden = false;
-      iniciarEdicao(null);
+      iniciarEdicao(null, false, false);
       await carregar();
     }
   </script>

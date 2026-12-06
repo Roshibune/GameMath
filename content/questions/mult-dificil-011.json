@@ -1,0 +1,68 @@
+{
+  "id": "00000000-0000-4000-8000-000000000033",
+  "operation": "multiplication",
+  "difficulty": "hard",
+  "question_type": "multiple_choice",
+  "is_active": true,
+  "prompt": "Cada pilha tem 9 moedas. Quantas moedas há em 6 pilhas?",
+  "explanation": "6 pilhas com 9 moedas: 6 × 9 = 54 moedas.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "illustration",
+    "scene": {
+      "theme": "default",
+      "groups": 6,
+      "per_group": 9,
+      "item": "moeda"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": "54"
+      },
+      {
+        "id": "b",
+        "text": "15"
+      },
+      {
+        "id": "c",
+        "text": "60"
+      },
+      {
+        "id": "d",
+        "text": "45"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 6,
+      "b": 9,
+      "op": "*"
+    },
+    "correct_option_id": "a",
+    "distractors": {
+      "b": {
+        "error_type": "added_instead_of_multiplied",
+        "feedback": {
+          "message": "Opa! Você somou 6 + 9. Multiplicar é juntar 6 grupos de 9.",
+          "animation": "merge_blocks"
+        }
+      },
+      "c": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Você contou um item a mais em cada grupo. São 9 em cada um.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "d": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Você contou um grupo a menos. São 6 grupos de 9.",
+          "animation": "extra_item_each_group"
+        }
+      }
+    }
+  }
+}

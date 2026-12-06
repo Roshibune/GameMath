@@ -1,0 +1,59 @@
+{
+  "id": "00000000-0000-4000-8000-000000000125",
+  "operation": "division",
+  "difficulty": "easy",
+  "question_type": "numeric_input",
+  "is_active": true,
+  "prompt": "Descubra o número que falta na conta.",
+  "explanation": "15 ÷ 3 = 5, porque 3 × 5 = 15.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "equation",
+    "equation": {
+      "a": 15,
+      "b": 3,
+      "result": null,
+      "op": "÷"
+    },
+    "scene": {
+      "theme": "default",
+      "groups": 3,
+      "per_group": 5,
+      "total": 15
+    }
+  },
+  "answer_key": {
+    "check": {
+      "a": 15,
+      "b": 3,
+      "op": "/"
+    },
+    "distractors": {
+      "3": {
+        "error_type": "divisor_dividend_confusion",
+        "feedback": {
+          "message": "Atenção! O 3 é o número de grupos. Falta descobrir quanto vai em cada um.",
+          "animation": "regroup"
+        }
+      },
+      "6": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase lá! Confira: 3 × 6 = 18, e não 15.",
+          "animation": "regroup"
+        }
+      },
+      "12": {
+        "error_type": "subtracted_instead_of_divided",
+        "feedback": {
+          "message": "Parece que você subtraiu (15 - 3 = 12). Dividir é repartir em partes iguais.",
+          "animation": "regroup"
+        }
+      }
+    },
+    "fallback_feedback": {
+      "message": "Quase! Reparta os 15 blocos em 3 grupos iguais e conte um grupo.",
+      "animation": "soft_shake"
+    }
+  }
+}
