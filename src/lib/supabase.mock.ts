@@ -1,15 +1,3 @@
-// Supabase FALSO, só para testar a tela do professor sem acessar o banco.
-// Só é usado em desenvolvimento, com PUBLIC_USE_MOCK=true no .env.local.
-// Ele imita as regras de acesso (RLS) de forma simplificada: testa a TELA,
-// não substitui o teste com o banco real.
-
-import {
-  formFromQuestion,
-  questionFromForm,
-  validateDraft,
-  validateQuestion,
-} from "../../supabase/functions/_shared/question-rules.js";
-
 type Row = Record<string, any>;
 
 const USUARIOS = [
@@ -24,9 +12,9 @@ const db: Record<string, Row[]> = {
     { user_id: "t2", role: "teacher", nickname: "Prof Outro" },
     { user_id: "s1", role: "student", nickname: "aluna-ana" },
     { user_id: "s2", role: "student", nickname: "aluno-bruno" },
-    { user_id: "s3", role: "student", nickname: "aluna-carla" }, // turma do t2
-    { user_id: "s4", role: "student", nickname: "aluno-davi" }, // desvinculado
-    { user_id: "s5", role: "student", nickname: "aluna-novata" }, // sem partidas
+    { user_id: "s3", role: "student", nickname: "aluna-carla" },
+    { user_id: "s4", role: "student", nickname: "aluno-davi" },
+    { user_id: "s5", role: "student", nickname: "aluna-novata" },
   ],
   student_teacher_links: [
     { student_id: "s1", teacher_id: "t1", unlinked_at: null },
@@ -45,18 +33,132 @@ const db: Record<string, Row[]> = {
   ],
 };
 
-const CHAVE = "mock-usuario";
-const atual = (): string | null => {
-  try { return localStorage.getItem(CHAVE); } catch { return null; }
-};
+const ALUNO = "s1";
+const OPCIONAIS = ["costas", "oculos", "cabeca", "acessorio"];
+const TITULOS = [
+  ["Iniciante", 0],
+  ["Aprendiz", 20],
+  ["Explorador", 60],
+  ["Desbravador", 140],
+  ["Estrategista", 300],
+  ["Especialista", 620],
+  ["Mestre dos Cálculos", 1260],
+  ["Guardião dos Números", 2540],
+  ["Lenda dos Cálculos", 5100],
+  ["Lenda do GameMath", 10220],
+] as const;
+
+const CATALOGO: [string, string, string, number, boolean][] = [
+  ["corpo-azul", "Corpo azul", "corpo", 0, true],
+  ["corpo-verde", "Corpo verde", "corpo", 1, false],
+  ["corpo-laranja", "Corpo laranja", "corpo", 4, false],
+  ["corpo-roxo", "Corpo roxo", "corpo", 8, false],
+  ["roupa-camiseta", "Camiseta GameMath", "roupa", 0, true],
+  ["roupa-colete", "Colete de explorador", "roupa", 3, false],
+  ["roupa-jaleco", "Jaleco de cientista", "roupa", 5, false],
+  ["roupa-armadura", "Armadura de cálculo", "roupa", 7, false],
+  ["calcado-tenis", "Tênis veloz", "calcado", 0, true],
+  ["calcado-bota", "Botas de aventura", "calcado", 5, false],
+  ["cabeca-bone", "Boné vermelho", "cabeca", 1, false],
+  ["cabeca-capacete", "Capacete de explorador", "cabeca", 3, false],
+  ["cabeca-mago", "Chapéu de mago dos números", "cabeca", 6, false],
+  ["cabeca-coroa", "Coroa dourada", "cabeca", 8, false],
+  ["oculos-redondo", "Óculos redondos", "oculos", 2, false],
+  ["oculos-escuro", "Óculos escuros", "oculos", 4, false],
+  ["acessorio-cachecol", "Cachecol listrado", "acessorio", 6, false],
+  ["acessorio-medalha", "Medalha de lenda", "acessorio", 9, false],
+  ["costas-mochila", "Mochila de aventura", "costas", 2, false],
+  ["costas-capa", "Capa de guardião", "costas", 7, false],
+  ["costas-asas", "Asas douradas", "costas", 9, false],
+];
+
+const ITENS: Row[] = CATALOGO.map(([id, name, category, required_title, is_default], indice) => ({
+  id,
+  name,
+  category,
+  required_title,
+  is_default,
+  sort_order: indice,
+}));
+
+const CHAVE_USUARIO = "mock-usuario";
+const CHAVE_PARTIDAS = "mock-partidas";
+const CHAVE_LIBERADOS = "mock-liberados";
+const CHAVE_EQUIPADOS = "mock-equipados";
+
 const espera = (ms = 250) => new Promise((r) => setTimeout(r, ms));
+
+function ler<T>(chave: string, padrao: T): T {
+  try {
+    const texto = localStorage.getItem(chave);
+    return texto ? (JSON.parse(texto) as T) : padrao;
+  } catch {
+    return padrao;
+  }
+}
+
+function gravar(chave: string, valor: unknown) {
+  try {
+    localStorage.setItem(chave, JSON.stringify(valor));
+  } catch {
+    return;
+  }
+}
+
+const atual = (): string | null => {
+  try {
+    const gravado = localStorage.getItem(CHAVE_USUARIO);
+    if (gravado) return gravado;
+  } catch {
+    return null;
+  }
+  if (typeof location !== "undefined" && /^\/(aluno|dev\/personagem)/.test(location.pathname)) {
+    return ALUNO;
+  }
+  return null;
+};
+
+function partidasDoAluno(): Row[] {
+  return [...db.game_attempts.filter((a) => a.student_id === ALUNO), ...ler<Row[]>(CHAVE_PARTIDAS, [])].sort(
+    (a, b) => (a.completed_at > b.completed_at ? 1 : -1),
+  );
+}
+
+function pontosAtuais(): number {
+  const soma = partidasDoAluno().reduce((t, p) => t + 2 * p.correct_answers - p.total_questions, 0);
+  return Math.max(0, soma);
+}
+
+function pontosMaximos(): number {
+  let corrente = 0;
+  let maximo = 0;
+  for (const p of partidasDoAluno()) {
+    corrente += 2 * p.correct_answers - p.total_questions;
+    maximo = Math.max(maximo, corrente);
+  }
+  return maximo;
+}
+
+function tituloPara(pontos: number): number {
+  return TITULOS.filter(([, minimo]) => minimo <= pontos).length - 1;
+}
+
+function sincronizar() {
+  const titulo = tituloPara(pontosMaximos());
+  const liberados = new Set<string>(ler<string[]>(CHAVE_LIBERADOS, []));
+  for (const item of ITENS) if (item.required_title <= titulo) liberados.add(item.id);
+  gravar(CHAVE_LIBERADOS, [...liberados]);
+
+  const equipados = ler<Record<string, string>>(CHAVE_EQUIPADOS, {});
+  for (const item of ITENS) if (item.is_default && !equipados[item.category]) equipados[item.category] = item.id;
+  gravar(CHAVE_EQUIPADOS, equipados);
+}
 
 const vinculadoAoProfessor = (alunoId: string, profId: string | null) =>
   db.student_teacher_links.some(
     (l) => l.student_id === alunoId && l.teacher_id === profId && l.unlinked_at === null,
   );
 
-// Imita as políticas do banco: cada um só enxerga o que a regra permite.
 function visiveis(tabela: string): Row[] {
   const eu = atual();
   if (!eu) return [];
@@ -69,7 +171,23 @@ function visiveis(tabela: string): Row[] {
     return db.student_teacher_links.filter((l) => l.student_id === eu || l.teacher_id === eu);
   }
   if (tabela === "game_attempts") {
-    return db.game_attempts.filter((a) => a.student_id === eu || vinculadoAoProfessor(a.student_id, eu));
+    const todas = [...db.game_attempts, ...ler<Row[]>(CHAVE_PARTIDAS, [])];
+    return todas.filter((a) => a.student_id === eu || vinculadoAoProfessor(a.student_id, eu));
+  }
+  if (tabela === "character_items") return ITENS;
+  if (tabela === "student_unlocked_items") {
+    if (eu !== ALUNO) return [];
+    sincronizar();
+    return ler<string[]>(CHAVE_LIBERADOS, []).map((item_id) => ({ student_id: ALUNO, item_id }));
+  }
+  if (tabela === "student_equipped_items") {
+    if (eu !== ALUNO) return [];
+    sincronizar();
+    return Object.entries(ler<Record<string, string>>(CHAVE_EQUIPADOS, {})).map(([category, item_id]) => ({
+      student_id: ALUNO,
+      category,
+      item_id,
+    }));
   }
   return [];
 }
@@ -103,11 +221,82 @@ class Consulta {
     return { data: data[0] ?? null, error: null };
   }
 
-  // Permite usar "await" e Promise.all direto na consulta.
   then(ok: (v: any) => any, erro?: (e: any) => any) {
     return this.rodar().then(ok, erro);
   }
 }
+
+function recusar(mensagem: string, status: number) {
+  return {
+    data: null,
+    error: { context: new Response(JSON.stringify({ error: mensagem }), { status }) },
+  };
+}
+
+function acaoDoPersonagem(corpo: Row) {
+  sincronizar();
+  const equipados = ler<Record<string, string>>(CHAVE_EQUIPADOS, {});
+
+  if (corpo.action === "equip") {
+    const item = ITENS.find((i) => i.id === corpo.itemId);
+    if (!item) return recusar("Esse item não existe.", 404);
+    if (!ler<string[]>(CHAVE_LIBERADOS, []).includes(item.id)) {
+      return recusar("Esse item ainda está bloqueado.", 403);
+    }
+    equipados[item.category] = item.id;
+    gravar(CHAVE_EQUIPADOS, equipados);
+    return { data: { ok: true }, error: null };
+  }
+
+  if (corpo.action === "unequip") {
+    if (!OPCIONAIS.includes(corpo.category)) {
+      return recusar("Essa parte do personagem não pode ficar vazia.", 400);
+    }
+    delete equipados[corpo.category];
+    gravar(CHAVE_EQUIPADOS, equipados);
+    return { data: { ok: true }, error: null };
+  }
+
+  return recusar("Ação inválida.", 400);
+}
+
+export const ferramentasDeTeste = {
+  adicionarPartida(acertos: number, total = 5) {
+    const partidas = ler<Row[]>(CHAVE_PARTIDAS, []);
+    partidas.push({
+      student_id: ALUNO,
+      operation: "multiplication",
+      difficulty: "easy",
+      total_questions: total,
+      correct_answers: acertos,
+      completed_at: new Date().toISOString(),
+    });
+    gravar(CHAVE_PARTIDAS, partidas);
+    sincronizar();
+  },
+  reiniciar() {
+    for (const chave of [CHAVE_PARTIDAS, CHAVE_LIBERADOS, CHAVE_EQUIPADOS]) {
+      try {
+        localStorage.removeItem(chave);
+      } catch {
+        continue;
+      }
+    }
+    sincronizar();
+  },
+  resumo() {
+    sincronizar();
+    const atuais = pontosAtuais();
+    const maximos = pontosMaximos();
+    return {
+      pontosAtuais: atuais,
+      titulacaoAtual: TITULOS[tituloPara(atuais)][0],
+      titulacaoMaxima: TITULOS[tituloPara(maximos)][0],
+      itensLiberados: ler<string[]>(CHAVE_LIBERADOS, []).length,
+      itensNoCatalogo: ITENS.length,
+    };
+  },
+};
 
 export const supabase: any = {
   auth: {
@@ -119,11 +308,15 @@ export const supabase: any = {
       await espera();
       const u = USUARIOS.find((x) => x.email === email && x.password === password);
       if (!u) return { data: { user: null }, error: { message: "invalid" } };
-      try { localStorage.setItem(CHAVE, u.id); } catch {}
+      gravar(CHAVE_USUARIO, u.id);
       return { data: { user: { id: u.id } }, error: null };
     },
     async signOut() {
-      try { localStorage.removeItem(CHAVE); } catch {}
+      try {
+        localStorage.removeItem(CHAVE_USUARIO);
+      } catch {
+        return { error: null };
+      }
       return { error: null };
     },
   },
@@ -132,126 +325,27 @@ export const supabase: any = {
     async invoke(nome: string, opcoes?: { body?: Row }) {
       await espera();
       const eu = atual();
+      const corpo = opcoes?.body ?? {};
       const perfil = db.profiles.find((p) => p.user_id === eu);
+
       if (nome === "teacher-code" && perfil?.role === "teacher") {
         return { data: { code: eu === "t1" ? "TESTE12345" : "OUTRO67890" }, error: null };
       }
-      if (nome === "teacher-questions" && perfil?.role === "teacher") {
-        return perguntasDoProfessor(eu!, opcoes?.body ?? {});
+
+      if (nome === "student-link" && perfil?.role === "student" && corpo.action === "status") {
+        const vinculo = db.student_teacher_links.find((l) => l.student_id === eu && l.unlinked_at === null);
+        const professor = vinculo && db.profiles.find((p) => p.user_id === vinculo.teacher_id);
+        return {
+          data: professor ? { linked: true, teacherNickname: professor.nickname } : { linked: false },
+          error: null,
+        };
       }
+
+      if (nome === "student-character" && perfil?.role === "student") {
+        return acaoDoPersonagem(corpo);
+      }
+
       return { data: null, error: { message: "erro" } };
     },
   },
 };
-
-// ---------- Imitação da função teacher-questions ----------
-// Usa as MESMAS regras do servidor (question-rules.js). Os dados ficam só na
-// memória: recarregar a página volta ao estado inicial.
-
-const OFICIAIS: Row[] = [
-  {
-    operation: "multiplication", difficulty: "easy",
-    prompt: "O dragão tem 5 baús, e cada baú tem 4 moedas. Quantas moedas ele tem ao todo?",
-    explanation: "5 baús com 4 moedas cada: 5 × 4 = 20 moedas.", a: 5, b: 4, correct_index: 1,
-    options: [
-      { text: "9", error_type: "added_instead_of_multiplied", feedback: "Opa! Você somou 5 + 4. Multiplicar é juntar 5 grupos de 4." },
-      { text: "20", error_type: "other", feedback: "" },
-      { text: "25", error_type: "adjacent_table_fact", feedback: "Quase lá! Você colocou uma moeda a mais em cada baú." },
-    ],
-  },
-  {
-    operation: "division", difficulty: "medium",
-    prompt: "A loja tem 28 bolas e quer guardar todas em 4 caixas iguais. Quantas bolas vão em cada caixa?",
-    explanation: "28 ÷ 4 = 7 bolas em cada caixa.", a: 28, b: 4, correct_index: 1,
-    options: [
-      { text: "24", error_type: "subtracted_instead_of_divided", feedback: "Parece que você subtraiu (28 - 4 = 24)." },
-      { text: "7", error_type: "other", feedback: "" },
-      { text: "4", error_type: "divisor_dividend_confusion", feedback: "Atenção! O 4 é o número de caixas." },
-    ],
-  },
-];
-
-let proximoId = 1;
-const novoId = () => `00000000-0000-4000-9000-${String(proximoId++).padStart(12, "0")}`;
-const agora = () => new Date().toISOString();
-
-// Questões guardadas no formato completo (como no banco).
-const questoes: Row[] = [
-  ...OFICIAIS.map((f) => ({ ...questionFromForm(f, { id: novoId(), isActive: true }), created_by: null, usada: true, updated_at: "2026-11-01T10:00:00Z" })),
-  {
-    ...questionFromForm(
-      { ...OFICIAIS[0], prompt: "Rascunho do professor: 3 caixas com 6 lápis. Quantos lápis?", a: 3, b: 6, options: [{ text: "18" }, { text: "" }, { text: "" }], correct_index: 0, explanation: "" },
-      { id: novoId(), isActive: false },
-    ),
-    created_by: "t1", usada: false, updated_at: "2026-11-20T10:00:00Z",
-  },
-];
-
-function respostaErro(status: number, error: string, problems: string[] = []) {
-  const payload = { error, problems };
-  return { data: null, error: { message: error, status, payload } };
-}
-
-function perguntasDoProfessor(eu: string, body: Row) {
-  const minha = (id: unknown) => questoes.find((q) => q.id === id && q.created_by === eu);
-
-  if (body.action === "list") {
-    const lista = questoes
-      .filter((q) => q.created_by === eu || (q.created_by === null && q.is_active))
-      .map((q) => ({
-        id: q.id,
-        origin: q.created_by === eu ? "mine" : "official",
-        is_active: q.is_active,
-        used: q.usada,
-        operation: q.operation,
-        difficulty: q.difficulty,
-        prompt: q.prompt,
-        updated_at: q.updated_at,
-        form: formFromQuestion(q),
-        problems: q.created_by === eu ? validateQuestion({ ...q, is_active: true }) : [],
-      }));
-    return { data: { questions: lista }, error: null };
-  }
-
-  if (body.action === "save") {
-    const ativar = body.activate === true;
-    const q = questionFromForm(body.form, { isActive: ativar });
-    const problemas = ativar ? validateQuestion(q, { requireId: false }) : validateDraft(q);
-    if (problemas.length) {
-      return respostaErro(422, ativar ? "A questão ainda não pode ser ativada." : "Não foi possível salvar o rascunho.", problemas);
-    }
-    if (body.id) {
-      const atualQ = minha(body.id);
-      if (!atualQ) return respostaErro(404, "Questão não encontrada entre as suas.");
-      if (atualQ.usada) return respostaErro(409, "Esta questão já foi usada em partidas e não pode ser alterada. Desative-a e crie uma cópia.");
-      Object.assign(atualQ, q, { id: atualQ.id, updated_at: agora() });
-      return { data: { ok: true, id: atualQ.id, is_active: q.is_active }, error: null };
-    }
-    const id = novoId();
-    questoes.push({ ...q, id, created_by: eu, usada: false, updated_at: agora() });
-    return { data: { ok: true, id, is_active: q.is_active }, error: null };
-  }
-
-  if (body.action === "set_active") {
-    const q = minha(body.id);
-    if (!q) return respostaErro(404, "Questão não encontrada entre as suas.");
-    if (body.active) {
-      const problemas = validateQuestion({ ...q, is_active: true });
-      if (problemas.length) return respostaErro(422, "A questão ainda não pode ser ativada.", problemas);
-    }
-    q.is_active = Boolean(body.active);
-    q.updated_at = agora();
-    return { data: { ok: true, id: q.id, is_active: q.is_active }, error: null };
-  }
-
-  if (body.action === "delete") {
-    const q = minha(body.id);
-    if (!q) return respostaErro(404, "Questão não encontrada entre as suas.");
-    if (q.is_active) return respostaErro(409, "Desative a questão antes de excluir.");
-    if (q.usada) return respostaErro(409, "Esta questão já foi usada em partidas. Ela fica guardada no histórico.");
-    questoes.splice(questoes.indexOf(q), 1);
-    return { data: { ok: true, id: q.id }, error: null };
-  }
-
-  return respostaErro(400, "Ação desconhecida.");
-}

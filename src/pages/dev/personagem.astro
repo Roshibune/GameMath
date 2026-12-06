@@ -1,0 +1,97 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Teste do personagem — GameMath">
+  <main class="teste-personagem">
+    <h1>Teste do personagem (sem banco)</h1>
+    <p>
+      Esta página só funciona em desenvolvimento, com PUBLIC_USE_MOCK=true no
+      .env.local. Os dados são falsos e ficam só neste navegador.
+    </p>
+
+    <section aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo">Aluno de teste</h2>
+      <ul id="resumo"></ul>
+    </section>
+
+    <section aria-labelledby="titulo-acoes">
+      <h2 id="titulo-acoes">Mudar a pontuação</h2>
+      <div class="acoes">
+        <button type="button" data-acertos="5">Partida perfeita (+5)</button>
+        <button type="button" data-acertos="5" data-vezes="10">
+          10 partidas perfeitas (+50)
+        </button>
+        <button type="button" data-acertos="0">Partida zerada (−5)</button>
+        <button type="button" data-acertos="0" data-vezes="10">
+          10 partidas zeradas (−50)
+        </button>
+        <button type="button" id="reiniciar">Reiniciar tudo</button>
+      </div>
+    </section>
+
+    <p>
+      <a href="/aluno/loja">Abrir a loja</a> ·
+      <a href="/aluno">Perfil do aluno</a> ·
+      <a href="/aluno/jogar/multiplicacao">Tela do jogo</a>
+    </p>
+  </main>
+</Layout>
+
+<style>
+  .teste-personagem {
+    max-width: 42rem;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+</style>
+
+<script>
+  import { ferramentasDeTeste } from "../../lib/supabase.mock";
+
+  if (!import.meta.env.DEV) window.location.replace("/");
+
+  const resumo = document.querySelector<HTMLElement>("#resumo")!;
+
+  function atualizar() {
+    const dados = ferramentasDeTeste.resumo();
+    const linhas = [
+      `Pontos agora: ${dados.pontosAtuais}`,
+      `Titulação agora: ${dados.titulacaoAtual}`,
+      `Maior titulação já alcançada: ${dados.titulacaoMaxima}`,
+      `Itens liberados: ${dados.itensLiberados} de ${dados.itensNoCatalogo}`,
+    ];
+
+    resumo.replaceChildren(
+      ...linhas.map((texto) => {
+        const item = document.createElement("li");
+        item.textContent = texto;
+        return item;
+      }),
+    );
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("button[data-acertos]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      const vezes = Number(botao.dataset.vezes ?? 1);
+      for (let i = 0; i < vezes; i++) {
+        ferramentasDeTeste.adicionarPartida(Number(botao.dataset.acertos));
+      }
+      atualizar();
+    });
+  });
+
+  document.querySelector("#reiniciar")!.addEventListener("click", () => {
+    ferramentasDeTeste.reiniciar();
+    atualizar();
+  });
+
+  atualizar();
+</script>
