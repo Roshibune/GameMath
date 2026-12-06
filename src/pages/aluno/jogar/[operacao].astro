@@ -3,6 +3,7 @@ import Layout from "../../../layouts/Layout.astro";
 import FeedbackPanel from "../../../components/FeedbackPanel.astro";
 import "../../../styles/feedback.css";
 import "../../../styles/game.css";
+import "../../../styles/personagem.css";
 import type { Operation } from "../../../lib/questions/types";
 
 export function getStaticPaths() {
@@ -30,6 +31,8 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
 
     <div id="area-jogo" hidden>
       <h1>{titulo}</h1>
+
+      <div id="personagem-jogo" class="personagem-jogo" hidden></div>
 
       <div id="estado-carregando">Buscando perguntas...</div>
 
@@ -79,6 +82,13 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
       <section id="resultado" hidden>
         <h2>Resultado</h2>
         <p id="resultado-texto" class="resultado-texto"></p>
+
+        <div id="novos-itens" class="novos-itens" role="status" aria-live="polite" hidden>
+          <p class="novos-itens-titulo">Novo item liberado!</p>
+          <ul id="novos-itens-lista"></ul>
+          <a href="/aluno/loja" class="botao-secundario">Ver na loja</a>
+        </div>
+
         <a href="/aluno/jogar" class="botao-principal">Jogar de novo</a>
       </section>
     </div>
@@ -157,6 +167,11 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
 
 <script>
   import { supabase } from "../../../lib/supabase";
+  import {
+    descobrirNovosItens,
+    idsLiberados,
+    mostrarPersonagemDoAluno,
+  } from "../../../lib/personagem";
   import { buildFeedback, buildResultMessage } from "../../../lib/messages";
   import { playFeedback } from "../../../lib/feedback";
   import { clearFeedback, renderFeedback } from "../../../lib/feedback-panel";
@@ -351,6 +366,51 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
   }
 
   // ---------- Finalizar e salvar ----------
+  let alunoIdDoJogo: string | null = null;
+  let itensAntes: Set<string> | null = null;
+
+  async function guardarItensLiberados() {
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) return;
+
+      alunoIdDoJogo = session.user.id;
+      itensAntes = await idsLiberados(session.user.id);
+    } catch (erro) {
+      console.error(erro);
+    }
+  }
+
+  async function avisarNovosItens() {
+    const bloco = document.querySelector<HTMLElement>("#novos-itens")!;
+    const lista = document.querySelector<HTMLElement>("#novos-itens-lista")!;
+
+    bloco.hidden = true;
+
+    if (!alunoIdDoJogo || !itensAntes) return;
+
+    try {
+      const novos = await descobrirNovosItens(alunoIdDoJogo, itensAntes);
+
+      if (novos.length === 0) return;
+
+      lista.replaceChildren(
+        ...novos.map((item) => {
+          const linha = document.createElement("li");
+          linha.textContent = item.name;
+          return linha;
+        }),
+      );
+      itensAntes = new Set([...itensAntes, ...novos.map((item) => item.id)]);
+      bloco.hidden = false;
+    } catch (erro) {
+      console.error(erro);
+    }
+  }
+
   async function finalizarPartida() {
     mostrar("carregando");
 
@@ -362,6 +422,7 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
         resultado.total_questions,
       );
       mostrar("resultado");
+      await avisarNovosItens();
     } catch (e) {
       console.error("[submit-attempt] falhou", e);
       mostrar("erro");
@@ -393,6 +454,15 @@ const titulo = operation === "multiplication" ? "Multiplicação" : "Divisão";
   if (autorizado) {
     mensagemAcesso.hidden = true;
     areaJogo.hidden = false;
+
+    const personagemJogo =
+      document.querySelector<HTMLElement>("#personagem-jogo")!;
+    void mostrarPersonagemDoAluno(personagemJogo).then((ok) => {
+      personagemJogo.hidden = !ok;
+    });
+
+    void guardarItensLiberados();
+
     await carregarPerguntas();
   }
 </script>

@@ -1,0 +1,301 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import "../../styles/personagem.css";
+---
+
+<Layout title="Meu personagem — GameMath">
+  <main class="loja">
+    <p id="loja-acesso" role="status" aria-live="polite">
+      Verificando seu acesso...
+    </p>
+
+    <div id="loja-conteudo" hidden>
+      <div class="loja-topo">
+        <div>
+          <p class="loja-etiqueta">LOJA DO PERSONAGEM</p>
+          <h1>Meu personagem</h1>
+          <p id="loja-titulacao" class="loja-titulacao"></p>
+        </div>
+
+        <a class="loja-voltar" href="/aluno">Voltar ao perfil</a>
+      </div>
+
+      <p id="loja-aviso" class="loja-aviso" role="status" aria-live="polite"></p>
+
+      <div class="loja-grade">
+        <aside class="loja-previa" aria-label="Prévia do personagem">
+          <div id="loja-previa" class="personagem personagem-grande"></div>
+          <p class="loja-previa-texto">
+            Equipar não gasta pontos. Os itens que você liberar ficam com você
+            para sempre.
+          </p>
+        </aside>
+
+        <section aria-labelledby="loja-titulo-itens">
+          <h2 id="loja-titulo-itens" class="visualmente-oculto">
+            Itens do personagem
+          </h2>
+          <ul id="loja-categorias" class="loja-categorias"></ul>
+          <ul id="loja-itens" class="loja-itens"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { supabase } from "../../lib/supabase";
+  import {
+    calculateStudentPoints,
+    getStudentTitleProgress,
+  } from "../../lib/titles";
+  import {
+    CATEGORIAS,
+    carregarPersonagem,
+    desenharPersonagem,
+    equiparItem,
+    itensParaDesenhar,
+    removerItem,
+    tituloExigido,
+    type Categoria,
+    type EstadoPersonagem,
+    type ItemPersonagem,
+  } from "../../lib/personagem";
+
+  type Situacao = "equipado" | "liberado" | "bloqueado";
+
+  const acesso = document.querySelector<HTMLElement>("#loja-acesso")!;
+  const conteudo = document.querySelector<HTMLElement>("#loja-conteudo")!;
+  const titulacao = document.querySelector<HTMLElement>("#loja-titulacao")!;
+  const aviso = document.querySelector<HTMLElement>("#loja-aviso")!;
+  const previa = document.querySelector<HTMLElement>("#loja-previa")!;
+  const listaCategorias =
+    document.querySelector<HTMLElement>("#loja-categorias")!;
+  const listaItens = document.querySelector<HTMLElement>("#loja-itens")!;
+
+  let estado: EstadoPersonagem;
+  let categoriaAtual: Categoria = "corpo";
+  let ocupado = false;
+
+  function situacaoDoItem(item: ItemPersonagem): Situacao {
+    if (estado.equipados.get(item.category) === item.id) return "equipado";
+    return estado.liberados.has(item.id) ? "liberado" : "bloqueado";
+  }
+
+  function atualizarPrevia() {
+    desenharPersonagem(
+      previa,
+      itensParaDesenhar(estado),
+      "Prévia do seu personagem",
+    );
+  }
+
+  function renderizarCategorias() {
+    listaCategorias.replaceChildren(
+      ...CATEGORIAS.map((categoria) => {
+        const item = document.createElement("li");
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.textContent = categoria.nome;
+        botao.setAttribute("aria-pressed", String(categoria.id === categoriaAtual));
+        botao.addEventListener("click", () => {
+          categoriaAtual = categoria.id;
+          renderizarCategorias();
+          renderizarItens();
+        });
+        item.append(botao);
+        return item;
+      }),
+    );
+  }
+
+  function criarCartao(item: ItemPersonagem, obrigatoria: boolean) {
+    const situacao = situacaoDoItem(item);
+    const cartao = document.createElement("li");
+    cartao.className = "item-card";
+    cartao.dataset.estado = situacao;
+    cartao.dataset.item = item.id;
+
+    const mini = document.createElement("div");
+    mini.className = "personagem-mini";
+    desenharPersonagem(mini, itensParaDesenhar(estado, item), item.name);
+    mini.removeAttribute("role");
+    mini.removeAttribute("aria-label");
+    mini.setAttribute("aria-hidden", "true");
+
+    const nome = document.createElement("p");
+    nome.className = "item-nome";
+    nome.textContent = item.name;
+
+    const texto = document.createElement("p");
+    texto.className = "item-situacao";
+    texto.textContent =
+      situacao === "equipado"
+        ? "Equipado agora"
+        : situacao === "liberado"
+          ? "Liberado"
+          : `Bloqueado. Libera na titulação ${tituloExigido(item)}.`;
+
+    const botao = document.createElement("button");
+    botao.type = "button";
+
+    if (situacao === "bloqueado") {
+      botao.textContent = "Bloqueado";
+      botao.disabled = true;
+    } else if (situacao === "equipado" && obrigatoria) {
+      botao.textContent = "Equipado";
+      botao.disabled = true;
+    } else if (situacao === "equipado") {
+      botao.textContent = "Tirar";
+      botao.setAttribute("aria-label", `Tirar ${item.name}`);
+      botao.addEventListener("click", () => tirar(item));
+    } else {
+      botao.textContent = "Equipar";
+      botao.setAttribute("aria-label", `Equipar ${item.name}`);
+      botao.addEventListener("click", () => equipar(item));
+    }
+
+    cartao.append(mini, nome, texto, botao);
+    return cartao;
+  }
+
+  function renderizarItens(focoEm?: string) {
+    const configuracao = CATEGORIAS.find(
+      (categoria) => categoria.id === categoriaAtual,
+    )!;
+
+    listaItens.replaceChildren(
+      ...estado.itens
+        .filter((item) => item.category === categoriaAtual)
+        .map((item) => criarCartao(item, configuracao.obrigatoria)),
+    );
+
+    if (focoEm) {
+      listaItens
+        .querySelector<HTMLButtonElement>(`[data-item="${focoEm}"] button`)
+        ?.focus();
+    }
+  }
+
+  async function executar(
+    item: ItemPersonagem,
+    acao: () => Promise<void>,
+    aplicar: () => void,
+    sucesso: string,
+  ) {
+    if (ocupado) return;
+
+    ocupado = true;
+    aviso.textContent = "";
+    listaItens
+      .querySelectorAll("button")
+      .forEach((botao) => (botao.disabled = true));
+
+    try {
+      await acao();
+      aplicar();
+      aviso.textContent = sucesso;
+    } catch (erro) {
+      aviso.textContent =
+        erro instanceof Error
+          ? erro.message
+          : "Não foi possível concluir essa ação agora. Tente novamente.";
+    } finally {
+      ocupado = false;
+      atualizarPrevia();
+      renderizarItens(item.id);
+    }
+  }
+
+  function equipar(item: ItemPersonagem) {
+    return executar(
+      item,
+      () => equiparItem(item.id),
+      () => estado.equipados.set(item.category, item.id),
+      `Equipado: ${item.name}.`,
+    );
+  }
+
+  function tirar(item: ItemPersonagem) {
+    return executar(
+      item,
+      () => removerItem(item.category),
+      () => estado.equipados.delete(item.category),
+      `Removido: ${item.name}.`,
+    );
+  }
+
+  async function mostrarTitulacao(alunoId: string) {
+    const { data, error } = await supabase
+      .from("game_attempts")
+      .select("total_questions, correct_answers")
+      .eq("student_id", alunoId);
+
+    if (error) return;
+
+    const progresso = getStudentTitleProgress(
+      calculateStudentPoints(data ?? []),
+    );
+    titulacao.textContent = `Titulação atual: ${progresso.current.name} · ${progresso.points} pontos`;
+  }
+
+  async function iniciar() {
+    const {
+      data: { session },
+      error: erroSessao,
+    } = await supabase.auth.getSession();
+
+    if (erroSessao) {
+      acesso.textContent =
+        "Não foi possível verificar seu acesso. Tente novamente.";
+      return;
+    }
+
+    if (!session) {
+      window.location.replace("/login");
+      return;
+    }
+
+    const { data: perfil, error: erroPerfil } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (erroPerfil) {
+      acesso.textContent =
+        "Não foi possível verificar seu perfil. Tente novamente.";
+      return;
+    }
+
+    if (perfil?.role === "teacher") {
+      window.location.replace("/professor");
+      return;
+    }
+
+    if (perfil?.role !== "student") {
+      await supabase.auth.signOut();
+      window.location.replace("/login");
+      return;
+    }
+
+    try {
+      estado = await carregarPersonagem(session.user.id);
+    } catch (erro) {
+      acesso.textContent =
+        erro instanceof Error
+          ? erro.message
+          : "Não foi possível carregar o seu personagem agora.";
+      return;
+    }
+
+    acesso.hidden = true;
+    conteudo.hidden = false;
+    atualizarPrevia();
+    renderizarCategorias();
+    renderizarItens();
+    await mostrarTitulacao(session.user.id);
+  }
+
+  await iniciar();
+</script>

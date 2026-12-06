@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import "../../styles/personagem.css";
 ---
 
 <Layout title="Perfil do aluno — GameMath">
@@ -18,10 +19,16 @@ import Layout from "../../layouts/Layout.astro";
           </div>
         </div>
 
-        <a class="botao-jogar" href="/aluno/jogar">
-          <span aria-hidden="true">🎮</span>
-          Jogar agora
-        </a>
+        <div class="acoes-perfil">
+          <a class="botao-jogar" href="/aluno/jogar">
+            <span aria-hidden="true">🎮</span>
+            Jogar agora
+          </a>
+          <a class="botao-loja" href="/aluno/loja">
+            <span aria-hidden="true">👕</span>
+            Meu personagem
+          </a>
+        </div>
       </div>
 
       <section class="cartao-titulacao" aria-labelledby="titulo-titulacao">
@@ -402,6 +409,7 @@ import Layout from "../../layouts/Layout.astro";
 
 <script>
   import { supabase } from "../../lib/supabase";
+  import { mostrarPersonagemDoAluno } from "../../lib/personagem";
 
   import {
   calculateStudentPoints,
@@ -606,6 +614,15 @@ import Layout from "../../layouts/Layout.astro";
       dadosPerfil.nickname.trim().charAt(0).toLocaleUpperCase("pt-BR") || "🙂";
     perfil.hidden = false;
     mensagem.textContent = "";
+
+    const personagemDoAvatar = document.createElement("div");
+    void mostrarPersonagemDoAluno(personagemDoAvatar, session.user.id).then(
+      (ok) => {
+        if (!ok) return;
+        avatar.classList.add("avatar-personagem");
+        avatar.replaceChildren(personagemDoAvatar);
+      },
+    );
 
     await carregarVinculo();
     await carregarDesempenho(session.user.id);

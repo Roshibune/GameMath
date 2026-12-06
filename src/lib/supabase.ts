@@ -1,17 +1,19 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+const usarMock =
+  import.meta.env.DEV && import.meta.env.PUBLIC_USE_MOCK === "true";
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabasePublishableKey =
   import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-if (!supabaseUrl || !supabasePublishableKey) {
+if (!usarMock && (!supabaseUrl || !supabasePublishableKey)) {
   throw new Error("Faltam as configurações públicas do Supabase no .env.local.");
 }
 
-export const supabase = createClient(
-  supabaseUrl,
-  supabasePublishableKey,
-);
+export const supabase: SupabaseClient = usarMock
+  ? ((await import("./supabase.mock")).supabase as SupabaseClient)
+  : createClient(supabaseUrl, supabasePublishableKey);
 
 export async function makeStudentEmail(nickname: string): Promise<string> {
   const normalized = nickname.trim().normalize("NFKC").toLowerCase();
