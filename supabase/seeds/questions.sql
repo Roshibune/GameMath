@@ -142,6 +142,57 @@ ON CONFLICT (question_id) DO UPDATE SET
   answer_key = EXCLUDED.answer_key,
   explanation = EXCLUDED.explanation;
 
+-- 00000000-0000-4000-8000-000000000131
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000131', NULL, 'division', 'hard', 'numeric_input', 'Descubra o número que falta na conta.', '{"schema_version":2,"presentation":"equation","equation":{"a":null,"b":4,"result":18,"op":"÷"}}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000131', '{"check":{"a":72,"b":4,"op":"/","unknown":"a"},"distractors":{"18":{"error_type":"other","feedback":{"message":"Atenção! O 18 já aparece na conta. Qual número completa ? ÷ 4 = 18?","animation":"soft_shake"}},"71":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! 71 ÷ 4 não dá 18 certinho. Pense em 4 × 18.","animation":"regroup"}},"73":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! 73 ÷ 4 não dá 18 certinho. Pense em 4 × 18.","animation":"regroup"}}},"fallback_feedback":{"message":"Quase! O número que falta é 4 × 18. Faça 4 × 10 + 4 × 8.","animation":"soft_shake"}}'::jsonb, '? ÷ 4 = 18 quer dizer que o número é 4 × 18 = 72.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000132
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000132', NULL, 'division', 'hard', 'true_false', 'Olhe a conta com atenção. Ela está certa?', '{"schema_version":2,"presentation":"story","equation":{"a":96,"b":6,"result":16,"op":"÷"},"options":[{"id":"true","text":"Verdadeiro"},{"id":"false","text":"Falso"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000132', '{"check":{"a":96,"b":6,"op":"/"},"correct_option_id":"true","distractors":{"false":{"error_type":"other","feedback":{"message":"Confira de novo: 6 × 16 = 96. A conta está certa!","animation":"soft_shake"}}}}'::jsonb, '96 ÷ 6 = 16, porque 6 × 16 = 60 + 36 = 96. A conta está certa.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000133
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000133', NULL, 'division', 'hard', 'multiple_choice', 'As 64 balas vão ser repartidas igualmente em 4 saquinhos. Quantas balas vão em cada saquinho?', '{"schema_version":2,"presentation":"illustration","scene":{"theme":"default","groups":4,"per_group":16,"total":64,"item":"bala"},"options":[{"id":"a","text":"60"},{"id":"b","text":"4"},{"id":"c","text":"17"},{"id":"d","text":"16"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000133', '{"check":{"a":64,"b":4,"op":"/"},"correct_option_id":"d","distractors":{"a":{"error_type":"subtracted_instead_of_divided","feedback":{"message":"Parece que você subtraiu (64 - 4 = 60). Dividir é repartir em partes iguais.","animation":"regroup"}},"b":{"error_type":"divisor_dividend_confusion","feedback":{"message":"Atenção! O 4 é o número de grupos. Falta descobrir quanto vai em cada um.","animation":"regroup"}},"c":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Confira: 4 × 17 = 68, e não 64.","animation":"regroup"}}}}'::jsonb, '64 balas em 4 saquinhos iguais: 64 ÷ 4 = 16 balas em cada.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
 -- a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
 INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
 VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'division', 'easy', 'multiple_choice', 'Quanto é 10 dividido por 2?', '{"schema_version":1,"scene":{"theme":"default","groups":2,"per_group":5,"total":10},"options":[{"id":"opt_a","text":"5"},{"id":"opt_b","text":"2"},{"id":"opt_c","text":"8"},{"id":"opt_d","text":"20"}]}'::jsonb, true)
@@ -274,6 +325,57 @@ ON CONFLICT (id) DO UPDATE SET
 
 INSERT INTO public.question_answers (question_id, answer_key, explanation)
 VALUES ('00000000-0000-4000-8000-000000000111', '{"correct_option_id":"c","check":{"a":24,"b":3,"op":"/"},"distractors":{"a":{"error_type":"subtracted_instead_of_divided","feedback":{"message":"Parece que você subtraiu (24 - 3 = 21). Dividir é repartir em partes iguais.","animation":"regroup"}},"b":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Confira: 3 × 9 = 27, e não 24.","animation":"regroup"}},"d":{"error_type":"divisor_dividend_confusion","feedback":{"message":"Atenção! O 3 é o número de potes. Falta descobrir quantas bolinhas de gude vão em cada pote.","animation":"regroup"}}}}'::jsonb, 'Repartindo 24 bolinhas de gude em 3 potes iguais, cada pote fica com 8 bolinhas de gude, porque 24 ÷ 3 = 8.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000125
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000125', NULL, 'division', 'easy', 'numeric_input', 'Descubra o número que falta na conta.', '{"schema_version":2,"presentation":"equation","equation":{"a":15,"b":3,"result":null,"op":"÷"},"scene":{"theme":"default","groups":3,"per_group":5,"total":15}}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000125', '{"check":{"a":15,"b":3,"op":"/"},"distractors":{"3":{"error_type":"divisor_dividend_confusion","feedback":{"message":"Atenção! O 3 é o número de grupos. Falta descobrir quanto vai em cada um.","animation":"regroup"}},"6":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Confira: 3 × 6 = 18, e não 15.","animation":"regroup"}},"12":{"error_type":"subtracted_instead_of_divided","feedback":{"message":"Parece que você subtraiu (15 - 3 = 12). Dividir é repartir em partes iguais.","animation":"regroup"}}},"fallback_feedback":{"message":"Quase! Reparta os 15 blocos em 3 grupos iguais e conte um grupo.","animation":"soft_shake"}}'::jsonb, '15 ÷ 3 = 5, porque 3 × 5 = 15.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000126
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000126', NULL, 'division', 'easy', 'true_false', 'Olhe a conta com atenção. Ela está certa?', '{"schema_version":2,"presentation":"story","equation":{"a":12,"b":4,"result":3,"op":"÷"},"scene":{"theme":"default","groups":4,"per_group":3,"total":12},"options":[{"id":"true","text":"Verdadeiro"},{"id":"false","text":"Falso"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000126', '{"check":{"a":12,"b":4,"op":"/"},"correct_option_id":"true","distractors":{"false":{"error_type":"other","feedback":{"message":"Confira de novo: 12 ÷ 4 = 3, porque 4 × 3 = 12. A conta está certa!","animation":"soft_shake"}}}}'::jsonb, 'Repartindo 12 em 4 grupos iguais, cada grupo fica com 3. A conta está certa.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000127
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000127', NULL, 'division', 'easy', 'multiple_choice', 'Os 10 biscoitos vão ser repartidos igualmente entre 2 crianças. Quantos biscoitos cada uma ganha?', '{"schema_version":2,"presentation":"illustration","scene":{"theme":"default","groups":2,"per_group":5,"total":10,"item":"biscoito"},"options":[{"id":"a","text":"8"},{"id":"b","text":"2"},{"id":"c","text":"5"},{"id":"d","text":"6"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000127', '{"check":{"a":10,"b":2,"op":"/"},"correct_option_id":"c","distractors":{"a":{"error_type":"subtracted_instead_of_divided","feedback":{"message":"Parece que você subtraiu (10 - 2 = 8). Dividir é repartir em partes iguais.","animation":"regroup"}},"b":{"error_type":"divisor_dividend_confusion","feedback":{"message":"Atenção! O 2 é o número de grupos. Falta descobrir quanto vai em cada um.","animation":"regroup"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Confira: 2 × 6 = 12, e não 10.","animation":"regroup"}}}}'::jsonb, '10 biscoitos repartidos entre 2 crianças: 10 ÷ 2 = 5 biscoitos para cada.')
 ON CONFLICT (question_id) DO UPDATE SET
   answer_key = EXCLUDED.answer_key,
   explanation = EXCLUDED.explanation;
@@ -414,6 +516,57 @@ ON CONFLICT (question_id) DO UPDATE SET
   answer_key = EXCLUDED.answer_key,
   explanation = EXCLUDED.explanation;
 
+-- 00000000-0000-4000-8000-000000000128
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000128', NULL, 'division', 'medium', 'numeric_input', 'Descubra o número que falta na conta.', '{"schema_version":2,"presentation":"equation","equation":{"a":48,"b":null,"result":6,"op":"÷"}}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000128', '{"check":{"a":48,"b":8,"op":"/","unknown":"b"},"distractors":{"6":{"error_type":"other","feedback":{"message":"Atenção! O 6 já aparece na conta. Qual número completa 48 ÷ ? = 6?","animation":"soft_shake"}},"7":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Confira: 7 × 6 = 42, e não 48.","animation":"regroup"}},"9":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Confira: 9 × 6 = 54, e não 48.","animation":"regroup"}}},"fallback_feedback":{"message":"Quase! Pense: quanto vezes 6 dá 48?","animation":"soft_shake"}}'::jsonb, '48 ÷ 8 = 6, porque 8 × 6 = 48. Então o número que falta é 8.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000129
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000129', NULL, 'division', 'medium', 'true_false', 'Olhe a conta com atenção. Ela está certa?', '{"schema_version":2,"presentation":"story","equation":{"a":56,"b":8,"result":8,"op":"÷"},"options":[{"id":"true","text":"Verdadeiro"},{"id":"false","text":"Falso"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000129', '{"check":{"a":56,"b":8,"op":"/"},"correct_option_id":"false","distractors":{"true":{"error_type":"other","feedback":{"message":"Confira: 8 × 8 = 64. O certo é 56 ÷ 8 = 7.","animation":"soft_shake"}}}}'::jsonb, '56 ÷ 8 = 7, porque 8 × 7 = 56. Então 56 ÷ 8 = 8 está errado.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000130
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000130', NULL, 'division', 'medium', 'multiple_choice', 'As 35 flores vão para 5 vasos, com a mesma quantidade em cada. Quantas flores vão em cada vaso?', '{"schema_version":2,"presentation":"illustration","scene":{"theme":"default","groups":5,"per_group":7,"total":35,"item":"flor"},"options":[{"id":"a","text":"30"},{"id":"b","text":"7"},{"id":"c","text":"5"},{"id":"d","text":"8"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000130', '{"check":{"a":35,"b":5,"op":"/"},"correct_option_id":"b","distractors":{"a":{"error_type":"subtracted_instead_of_divided","feedback":{"message":"Parece que você subtraiu (35 - 5 = 30). Dividir é repartir em partes iguais.","animation":"regroup"}},"c":{"error_type":"divisor_dividend_confusion","feedback":{"message":"Atenção! O 5 é o número de grupos. Falta descobrir quanto vai em cada um.","animation":"regroup"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Confira: 5 × 8 = 40, e não 35.","animation":"regroup"}}}}'::jsonb, '35 flores em 5 vasos iguais: 35 ÷ 5 = 7 flores em cada vaso.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
 -- 00000000-0000-4000-8000-000000000008
 INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
 VALUES ('00000000-0000-4000-8000-000000000008', NULL, 'multiplication', 'hard', 'multiple_choice', 'No auditório há 7 fileiras de cadeiras, com 8 cadeiras em cada fileira. Quantas cadeiras há no auditório?', '{"schema_version":1,"scene":{"theme":"auditorium_rows","groups":7,"per_group":8},"options":[{"id":"a","text":"15"},{"id":"b","text":"63"},{"id":"c","text":"56"},{"id":"d","text":"48"}]}'::jsonb, true)
@@ -546,6 +699,57 @@ ON CONFLICT (id) DO UPDATE SET
 
 INSERT INTO public.question_answers (question_id, answer_key, explanation)
 VALUES ('00000000-0000-4000-8000-000000000024', '{"correct_option_id":"c","check":{"a":9,"b":9,"op":"*"},"distractors":{"a":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Você contou uma linha a mais. São só 9 linhas.","animation":"regroup"}},"b":{"error_type":"added_instead_of_multiplied","feedback":{"message":"Opa! Você somou 9 + 9. Multiplicar é juntar 9 grupos de 9 casas.","animation":"merge_blocks"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Você contou uma linha a menos. São 9 linhas.","animation":"regroup"}}}}'::jsonb, '9 linhas com 9 casas em cada: 9 × 9 = 81 casas.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000031
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000031', NULL, 'multiplication', 'hard', 'numeric_input', 'Descubra o número que falta na conta.', '{"schema_version":2,"presentation":"equation","equation":{"a":null,"b":9,"result":72,"op":"×"}}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000031', '{"check":{"a":8,"b":9,"op":"*","unknown":"a"},"distractors":{"7":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Confira: 7 × 9 = 63, e não 72.","animation":"extra_item_each_group"}},"9":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Confira: 9 × 9 = 81, e não 72.","animation":"extra_item_each_group"}},"72":{"error_type":"other","feedback":{"message":"Atenção! O 72 já aparece na conta. Qual número completa ? × 9 = 72?","animation":"soft_shake"}}},"fallback_feedback":{"message":"Quase! Pense na tabuada do 9: quanto vezes 9 dá 72?","animation":"soft_shake"}}'::jsonb, '8 × 9 = 72. Então o número que falta é 8.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000032
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000032', NULL, 'multiplication', 'hard', 'true_false', 'Olhe a conta com atenção. Ela está certa?', '{"schema_version":2,"presentation":"story","equation":{"a":12,"b":5,"result":50,"op":"×"},"options":[{"id":"true","text":"Verdadeiro"},{"id":"false","text":"Falso"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000032', '{"check":{"a":12,"b":5,"op":"*"},"correct_option_id":"false","distractors":{"true":{"error_type":"other","feedback":{"message":"Confira: 12 × 5 = 10 × 5 + 2 × 5 = 50 + 10 = 60.","animation":"soft_shake"}}}}'::jsonb, '12 × 5 = 60 (10 × 5 = 50 e 2 × 5 = 10). Então 12 × 5 = 50 está errado.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000033
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000033', NULL, 'multiplication', 'hard', 'multiple_choice', 'Cada pilha tem 9 moedas. Quantas moedas há em 6 pilhas?', '{"schema_version":2,"presentation":"illustration","scene":{"theme":"default","groups":6,"per_group":9,"item":"moeda"},"options":[{"id":"a","text":"54"},{"id":"b","text":"15"},{"id":"c","text":"60"},{"id":"d","text":"45"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000033', '{"check":{"a":6,"b":9,"op":"*"},"correct_option_id":"a","distractors":{"b":{"error_type":"added_instead_of_multiplied","feedback":{"message":"Opa! Você somou 6 + 9. Multiplicar é juntar 6 grupos de 9.","animation":"merge_blocks"}},"c":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Você contou um item a mais em cada grupo. São 9 em cada um.","animation":"extra_item_each_group"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Você contou um grupo a menos. São 6 grupos de 9.","animation":"extra_item_each_group"}}}}'::jsonb, '6 pilhas com 9 moedas: 6 × 9 = 54 moedas.')
 ON CONFLICT (question_id) DO UPDATE SET
   answer_key = EXCLUDED.answer_key,
   explanation = EXCLUDED.explanation;
@@ -686,6 +890,57 @@ ON CONFLICT (question_id) DO UPDATE SET
   answer_key = EXCLUDED.answer_key,
   explanation = EXCLUDED.explanation;
 
+-- 00000000-0000-4000-8000-000000000025
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000025', NULL, 'multiplication', 'easy', 'numeric_input', 'Descubra o número que falta na conta.', '{"schema_version":2,"presentation":"equation","equation":{"a":3,"b":5,"result":null,"op":"×"},"scene":{"theme":"default","groups":3,"per_group":5}}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000025', '{"check":{"a":3,"b":5,"op":"*"},"distractors":{"8":{"error_type":"added_instead_of_multiplied","feedback":{"message":"Opa! Você somou 3 + 5. Multiplicar é juntar 3 grupos de 5.","animation":"merge_blocks"}},"10":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Você contou um grupo a menos. São 3 grupos de 5.","animation":"extra_item_each_group"}},"18":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Você contou um item a mais em cada grupo. São 5 em cada um.","animation":"extra_item_each_group"}}},"fallback_feedback":{"message":"Quase! Conte os 3 grupos de 5 blocos, um por um.","animation":"soft_shake"}}'::jsonb, '3 × 5 é o mesmo que 5 + 5 + 5 = 15.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000026
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000026', NULL, 'multiplication', 'easy', 'true_false', 'Olhe a conta com atenção. Ela está certa?', '{"schema_version":2,"presentation":"story","equation":{"a":2,"b":8,"result":18,"op":"×"},"scene":{"theme":"default","groups":2,"per_group":8},"options":[{"id":"true","text":"Verdadeiro"},{"id":"false","text":"Falso"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000026', '{"check":{"a":2,"b":8,"op":"*"},"correct_option_id":"false","distractors":{"true":{"error_type":"other","feedback":{"message":"Confira: 2 × 8 = 16, e não 18. A conta está errada.","animation":"soft_shake"}}}}'::jsonb, '2 × 8 é o mesmo que 8 + 8 = 16. Então 2 × 8 = 18 está errado.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000027
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000027', NULL, 'multiplication', 'easy', 'multiple_choice', 'São 3 cestas com 4 maçãs em cada uma. Quantas maçãs há ao todo?', '{"schema_version":2,"presentation":"illustration","scene":{"theme":"default","groups":3,"per_group":4,"item":"maca"},"options":[{"id":"a","text":"7"},{"id":"b","text":"12"},{"id":"c","text":"15"},{"id":"d","text":"8"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000027', '{"check":{"a":3,"b":4,"op":"*"},"correct_option_id":"b","distractors":{"a":{"error_type":"added_instead_of_multiplied","feedback":{"message":"Opa! Você somou 3 + 4. Multiplicar é juntar 3 grupos de 4.","animation":"merge_blocks"}},"c":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Você contou um item a mais em cada grupo. São 4 em cada um.","animation":"extra_item_each_group"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Você contou um grupo a menos. São 3 grupos de 4.","animation":"extra_item_each_group"}}}}'::jsonb, '3 cestas com 4 maçãs: 3 × 4 = 12 maçãs.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
 -- 00000000-0000-4000-8000-000000000004
 INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
 VALUES ('00000000-0000-4000-8000-000000000004', NULL, 'multiplication', 'medium', 'multiple_choice', 'Cada caixa tem 7 lápis de cor. Quantos lápis há em 6 caixas?', '{"schema_version":1,"scene":{"theme":"pencil_boxes","groups":6,"per_group":7},"options":[{"id":"a","text":"49"},{"id":"b","text":"13"},{"id":"c","text":"42"},{"id":"d","text":"36"}]}'::jsonb, true)
@@ -818,6 +1073,57 @@ ON CONFLICT (id) DO UPDATE SET
 
 INSERT INTO public.question_answers (question_id, answer_key, explanation)
 VALUES ('00000000-0000-4000-8000-000000000017', '{"correct_option_id":"c","check":{"a":6,"b":8,"op":"*"},"distractors":{"a":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Você contou um biscoito a mais em cada pacote. Conte de novo!","animation":"extra_item_each_group"}},"b":{"error_type":"added_instead_of_multiplied","feedback":{"message":"Opa! Você somou 6 + 8. Multiplicar é juntar 6 grupos de 8 biscoitos.","animation":"merge_blocks"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Você contou um pacote a menos. São 6 pacotes.","animation":"regroup"}}}}'::jsonb, '6 pacotes com 8 biscoitos em cada: 6 × 8 = 48 biscoitos.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000028
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000028', NULL, 'multiplication', 'medium', 'numeric_input', 'Descubra o número que falta na conta.', '{"schema_version":2,"presentation":"equation","equation":{"a":6,"b":null,"result":42,"op":"×"}}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000028', '{"check":{"a":6,"b":7,"op":"*","unknown":"b"},"distractors":{"6":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Confira: 6 × 6 = 36, e não 42.","animation":"extra_item_each_group"}},"8":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Confira: 6 × 8 = 48, e não 42.","animation":"extra_item_each_group"}},"42":{"error_type":"other","feedback":{"message":"Atenção! O 42 já aparece na conta. Qual número completa 6 × ? = 42?","animation":"soft_shake"}}},"fallback_feedback":{"message":"Quase! Pense na tabuada do 6: 6 vezes quanto dá 42?","animation":"soft_shake"}}'::jsonb, '6 × 7 = 42. Então o número que falta é 7.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000029
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000029', NULL, 'multiplication', 'medium', 'true_false', 'Olhe a conta com atenção. Ela está certa?', '{"schema_version":2,"presentation":"story","equation":{"a":7,"b":6,"result":42,"op":"×"},"options":[{"id":"true","text":"Verdadeiro"},{"id":"false","text":"Falso"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000029', '{"check":{"a":7,"b":6,"op":"*"},"correct_option_id":"true","distractors":{"false":{"error_type":"other","feedback":{"message":"Confira de novo: 7 × 6 = 42. A conta está certa!","animation":"soft_shake"}}}}'::jsonb, '7 × 6 = 42, porque 6 × 7 também dá 42. A conta está certa.')
+ON CONFLICT (question_id) DO UPDATE SET
+  answer_key = EXCLUDED.answer_key,
+  explanation = EXCLUDED.explanation;
+
+-- 00000000-0000-4000-8000-000000000030
+INSERT INTO public.questions (id, created_by, operation, difficulty, question_type, prompt, content, is_active)
+VALUES ('00000000-0000-4000-8000-000000000030', NULL, 'multiplication', 'medium', 'multiple_choice', 'Cada grupo tem 8 estrelas. Quantas estrelas há nos 4 grupos?', '{"schema_version":2,"presentation":"illustration","scene":{"theme":"default","groups":4,"per_group":8,"item":"estrela"},"options":[{"id":"a","text":"12"},{"id":"b","text":"36"},{"id":"c","text":"32"},{"id":"d","text":"24"}]}'::jsonb, true)
+ON CONFLICT (id) DO UPDATE SET
+  operation = EXCLUDED.operation,
+  difficulty = EXCLUDED.difficulty,
+  question_type = EXCLUDED.question_type,
+  prompt = EXCLUDED.prompt,
+  content = EXCLUDED.content,
+  is_active = EXCLUDED.is_active;
+
+INSERT INTO public.question_answers (question_id, answer_key, explanation)
+VALUES ('00000000-0000-4000-8000-000000000030', '{"check":{"a":4,"b":8,"op":"*"},"correct_option_id":"c","distractors":{"a":{"error_type":"added_instead_of_multiplied","feedback":{"message":"Opa! Você somou 4 + 8. Multiplicar é juntar 4 grupos de 8.","animation":"merge_blocks"}},"b":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase! Você contou um item a mais em cada grupo. São 8 em cada um.","animation":"extra_item_each_group"}},"d":{"error_type":"adjacent_table_fact","feedback":{"message":"Quase lá! Você contou um grupo a menos. São 4 grupos de 8.","animation":"extra_item_each_group"}}}}'::jsonb, '4 grupos com 8 estrelas: 4 × 8 = 32 estrelas.')
 ON CONFLICT (question_id) DO UPDATE SET
   answer_key = EXCLUDED.answer_key,
   explanation = EXCLUDED.explanation;

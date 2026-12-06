@@ -135,11 +135,23 @@ async function listQuestions(admin: Admin, teacherId: string) {
   }
 
   // Oficiais inativas ficam de fora: não aparecem para ninguém.
+  // Uma questão com dados estranhos não pode derrubar a lista inteira:
+  // ela aparece com o problema descrito, para o professor corrigir.
   const items = questions
     .filter((q) => q.created_by === teacherId || q.is_active)
     .map((q) => {
       const full = fullQuestion(q, answerById.get(q.id));
       const mine = q.created_by === teacherId;
+      let form: unknown = null;
+      let problems: string[] = [];
+      try {
+        form = formFromQuestion(full);
+        // O que falta para poder ativar (só faz sentido nas do professor).
+        problems = mine ? validateQuestion({ ...full, is_active: true }) : [];
+      } catch (e) {
+        console.error("Questão com formato inesperado:", q.id, e);
+        problems = ["os dados desta questão estão em um formato inesperado"];
+      }
       return {
         id: q.id,
         origin: mine ? "mine" : "official",
@@ -147,15 +159,28 @@ async function listQuestions(admin: Admin, teacherId: string) {
         used: used.has(q.id),
         operation: q.operation,
         difficulty: q.difficulty,
+        question_type: q.question_type,
+        presentation: (q.content as { presentation?: string })?.presentation ?? "story",
+        has_answer: answerById.has(q.id),
         prompt: q.prompt,
-        updated_at: q.updated_at,
-        form: formFromQuestion(full),
-        // O que falta para poder ativar (só faz sentido nas do professor).
-        problems: mine ? validateQuestion({ ...full, is_active: true }) : [],
+        updated_at: q.updated_at ?? q.created_at,
+        created_at: q.created_at,
+        form,
+        problems,
       };
     });
 
-  return json({ questions: items });
+  const mine = items.filter((q) => q.origin === "mine");
+  return json({
+    questions: items,
+    // Resumo para o painel avisar quando o banco oficial não foi carregado.
+    summary: {
+      official_active: items.filter((q) => q.origin === "official").length,
+      mine_total: mine.length,
+      mine_active: mine.filter((q) => q.is_active).length,
+      mine_drafts: mine.filter((q) => !q.is_active).length,
+    },
+  });
 }
 
 async function saveQuestion(

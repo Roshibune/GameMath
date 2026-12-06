@@ -20,7 +20,10 @@ function prefersReducedMotion(): boolean {
 function addExtraBlocks(scene: HTMLElement): HTMLElement[] {
   return Array.from(scene.querySelectorAll<HTMLElement>(".group")).map((group) => {
     const extra = document.createElement("span");
-    extra.className = "block block--extra";
+    // Na ilustração, o item a mais é a mesma figura (destacada).
+    const figure = scene.dataset.figure;
+    extra.className = figure ? "block block--figure block--extra" : "block block--extra";
+    if (figure) extra.textContent = figure;
     group.appendChild(extra);
     return extra;
   });

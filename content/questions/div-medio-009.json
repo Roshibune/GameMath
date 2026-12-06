@@ -1,0 +1,54 @@
+{
+  "id": "00000000-0000-4000-8000-000000000128",
+  "operation": "division",
+  "difficulty": "medium",
+  "question_type": "numeric_input",
+  "is_active": true,
+  "prompt": "Descubra o número que falta na conta.",
+  "explanation": "48 ÷ 8 = 6, porque 8 × 6 = 48. Então o número que falta é 8.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "equation",
+    "equation": {
+      "a": 48,
+      "b": null,
+      "result": 6,
+      "op": "÷"
+    }
+  },
+  "answer_key": {
+    "check": {
+      "a": 48,
+      "b": 8,
+      "op": "/",
+      "unknown": "b"
+    },
+    "distractors": {
+      "6": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Atenção! O 6 já aparece na conta. Qual número completa 48 ÷ ? = 6?",
+          "animation": "soft_shake"
+        }
+      },
+      "7": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Confira: 7 × 6 = 42, e não 48.",
+          "animation": "regroup"
+        }
+      },
+      "9": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Confira: 9 × 6 = 54, e não 48.",
+          "animation": "regroup"
+        }
+      }
+    },
+    "fallback_feedback": {
+      "message": "Quase! Pense: quanto vezes 6 dá 48?",
+      "animation": "soft_shake"
+    }
+  }
+}

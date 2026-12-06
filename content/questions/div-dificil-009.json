@@ -1,0 +1,54 @@
+{
+  "id": "00000000-0000-4000-8000-000000000131",
+  "operation": "division",
+  "difficulty": "hard",
+  "question_type": "numeric_input",
+  "is_active": true,
+  "prompt": "Descubra o número que falta na conta.",
+  "explanation": "? ÷ 4 = 18 quer dizer que o número é 4 × 18 = 72.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "equation",
+    "equation": {
+      "a": null,
+      "b": 4,
+      "result": 18,
+      "op": "÷"
+    }
+  },
+  "answer_key": {
+    "check": {
+      "a": 72,
+      "b": 4,
+      "op": "/",
+      "unknown": "a"
+    },
+    "distractors": {
+      "18": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Atenção! O 18 já aparece na conta. Qual número completa ? ÷ 4 = 18?",
+          "animation": "soft_shake"
+        }
+      },
+      "71": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! 71 ÷ 4 não dá 18 certinho. Pense em 4 × 18.",
+          "animation": "regroup"
+        }
+      },
+      "73": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! 73 ÷ 4 não dá 18 certinho. Pense em 4 × 18.",
+          "animation": "regroup"
+        }
+      }
+    },
+    "fallback_feedback": {
+      "message": "Quase! O número que falta é 4 × 18. Faça 4 × 10 + 4 × 8.",
+      "animation": "soft_shake"
+    }
+  }
+}

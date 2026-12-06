@@ -1,0 +1,46 @@
+{
+  "id": "00000000-0000-4000-8000-000000000129",
+  "operation": "division",
+  "difficulty": "medium",
+  "question_type": "true_false",
+  "is_active": true,
+  "prompt": "Olhe a conta com atenção. Ela está certa?",
+  "explanation": "56 ÷ 8 = 7, porque 8 × 7 = 56. Então 56 ÷ 8 = 8 está errado.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "story",
+    "equation": {
+      "a": 56,
+      "b": 8,
+      "result": 8,
+      "op": "÷"
+    },
+    "options": [
+      {
+        "id": "true",
+        "text": "Verdadeiro"
+      },
+      {
+        "id": "false",
+        "text": "Falso"
+      }
+    ]
+  },
+  "answer_key": {
+    "check": {
+      "a": 56,
+      "b": 8,
+      "op": "/"
+    },
+    "correct_option_id": "false",
+    "distractors": {
+      "true": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Confira: 8 × 8 = 64. O certo é 56 ÷ 8 = 7.",
+          "animation": "soft_shake"
+        }
+      }
+    }
+  }
+}

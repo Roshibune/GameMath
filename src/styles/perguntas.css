@@ -420,3 +420,193 @@
     justify-content: center;
   }
 }
+
+/* ---------- Novos formatos de pergunta ---------- */
+
+/* Aviso de diagnóstico (função fora do ar, banco oficial vazio) */
+.perg-aviso {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid #f59e0b;
+  border-radius: 0.85rem;
+  background: #fffbeb;
+  color: #78350f;
+  font-weight: 700;
+}
+
+.perg-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+}
+
+/* Cartões de escolha: formato do enunciado e tipo de resposta */
+.perg-escolhas {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.perg-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem;
+}
+
+.perg-cartao {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.85rem 0.75rem 2.6rem;
+  border: 2px solid var(--gm-border);
+  border-radius: 0.85rem;
+  background: #fbfcff;
+  cursor: pointer;
+}
+
+.perg-cartao input {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.85rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  accent-color: var(--gm-primary);
+}
+
+.perg-cartao:has(input:checked) {
+  border-color: var(--gm-primary);
+  background: #edf2ff;
+}
+
+.perg-cartao:has(input:focus-visible) {
+  outline: 3px solid var(--gm-focus);
+  outline-offset: 2px;
+}
+
+.perg-cartao-titulo {
+  font-weight: 800;
+}
+
+.perg-cartao-ajuda {
+  color: var(--gm-muted);
+  font-size: 0.88rem;
+}
+
+.perg-check {
+  display: inline-flex;
+  min-height: var(--gm-tap-size);
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.perg-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+}
+
+/* Prévia do que o aluno vai ver */
+.perg-previa {
+  padding: 0.9rem 1rem;
+  border: 2px dashed #a5b4fc;
+  border-radius: 0.85rem;
+  background: #ffffff;
+}
+
+.perg-previa h3 {
+  margin: 0 0 0.4rem;
+  color: var(--gm-muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.perg-previa-prompt {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.perg-previa .equation {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+}
+
+.perg-previa .scene .block {
+  width: 1rem;
+  height: 1rem;
+}
+
+.perg-previa .scene .block--figure {
+  width: 1.4rem;
+  height: 1.4rem;
+  font-size: 1.1rem;
+}
+
+/* Resposta digitada: erros comuns */
+.perg-erro-linha {
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+}
+
+.perg-tf-resposta {
+  margin: 0.25rem 0;
+  font-weight: 800;
+}
+
+/* Abas da lista */
+.perg-lista-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.perg-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.perg .perg-aba {
+  border: 2px solid var(--gm-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--gm-text);
+}
+
+.perg .perg-aba[aria-pressed="true"] {
+  border-color: var(--gm-primary);
+  background: var(--gm-primary);
+  color: #ffffff;
+}
+
+.perg-selo[data-tipo="formato"] {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.perg-item[data-destaque="true"] {
+  border-color: var(--gm-primary);
+  box-shadow: 0 0 0 3px #c7d2fe;
+}
+
+.perg-alternativas[hidden],
+.perg-linha[hidden],
+.perg-campo[hidden],
+.perg-check[hidden] {
+  display: none;
+}
+
+@media (max-width: 38rem) {
+  .perg-erro-linha {
+    grid-template-columns: 1fr;
+  }
+
+  .perg .perg-aba {
+    flex: 1 1 45%;
+  }
+}

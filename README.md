@@ -67,9 +67,13 @@ Use **Sair da conta** ao terminar, especialmente em um dispositivo compartilhado
 2. Entre com o e-mail e a senha cadastrados. Para criar uma conta, escolha **Criar conta** e informe também o código convite recebido.
 3. No painel do professor, consulte o código de vínculo e compartilhe-o com os alunos.
 4. Acompanhe os alunos vinculados e os resultados das partidas exibidos no painel.
-5. Em **Gerenciar perguntas**, cadastre perguntas para a sua turma: operação, dificuldade, enunciado, a conta, as alternativas (com a correta marcada), uma mensagem para cada alternativa errada e a explicação. O botão **Sugerir alternativas erradas** monta distratores a partir da conta.
-6. Uma pergunta só entra nas partidas depois de **ativada**, e o sistema confere enunciado, alternativas, gabarito e mensagens antes de ativar. Perguntas criadas por você aparecem apenas para os seus alunos.
-7. Para tirar uma pergunta das próximas partidas, use **Desativar**. Perguntas que já apareceram em partidas ficam guardadas no histórico e não podem ser alteradas nem excluídas; use **Duplicar** para criar uma versão nova.
+5. Em **Gerenciar perguntas**, cadastre perguntas para a sua turma. Escolha:
+   - **como a pergunta aparece**: situação-problema em texto, **conta escrita** com um número faltando (por exemplo, 7 × ? = 56) ou **ilustração** com figuras em grupos;
+   - **como o aluno responde**: escolhendo uma alternativa, **digitando o número** ou dizendo se a conta mostrada é **verdadeira ou falsa**.
+   Depois preencha a conta, as respostas, as mensagens para quem errar e a explicação. A **prévia** mostra o que o aluno vai ver, e o botão **Sugerir** monta respostas erradas a partir da conta.
+6. Uma pergunta só entra nas partidas depois de **ativada**, e o sistema confere enunciado, conta, respostas e mensagens antes de ativar. Perguntas criadas por você aparecem apenas para os seus alunos.
+7. **Salvar como rascunho** guarda a pergunta sem mostrar aos alunos. Os rascunhos ficam na aba **Meus rascunhos**, onde dá para abrir, continuar editando, ativar ou excluir.
+8. Para tirar uma pergunta das próximas partidas, use **Desativar**. Perguntas que já apareceram em partidas ficam guardadas no histórico e não podem ser alteradas nem excluídas; use **Duplicar** para criar uma versão nova.
 
 ## Conteúdo para estudar
 
@@ -81,6 +85,11 @@ As questões oficiais ficam em `content/questions/*.json` (uma por arquivo, nome
 
 - `npm run questions:validate` confere todos os arquivos e mostra quantas questões ativas há em cada uma das 6 categorias.
 - `npm run questions:build` gera `supabase/seeds/questions.sql`. Ele não gera nada se alguma questão tiver erro ou se alguma categoria tiver menos de 5 questões ativas (cada partida usa 5).
+- `npm run questions:test` roda os testes das regras e da correção das respostas.
+
+O banco oficial tem 66 perguntas, 11 em cada categoria, misturando os formatos: situação-problema, conta escrita para digitar o número, verdadeiro ou falso e ilustração.
+
+Para publicar banco, funções e perguntas no Supabase, siga [docs/publicacao.md](docs/publicacao.md).
 
 ## Sobre o MVP
 

@@ -1,0 +1,54 @@
+{
+  "id": "00000000-0000-4000-8000-000000000031",
+  "operation": "multiplication",
+  "difficulty": "hard",
+  "question_type": "numeric_input",
+  "is_active": true,
+  "prompt": "Descubra o número que falta na conta.",
+  "explanation": "8 × 9 = 72. Então o número que falta é 8.",
+  "content": {
+    "schema_version": 2,
+    "presentation": "equation",
+    "equation": {
+      "a": null,
+      "b": 9,
+      "result": 72,
+      "op": "×"
+    }
+  },
+  "answer_key": {
+    "check": {
+      "a": 8,
+      "b": 9,
+      "op": "*",
+      "unknown": "a"
+    },
+    "distractors": {
+      "7": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Confira: 7 × 9 = 63, e não 72.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "9": {
+        "error_type": "adjacent_table_fact",
+        "feedback": {
+          "message": "Quase! Confira: 9 × 9 = 81, e não 72.",
+          "animation": "extra_item_each_group"
+        }
+      },
+      "72": {
+        "error_type": "other",
+        "feedback": {
+          "message": "Atenção! O 72 já aparece na conta. Qual número completa ? × 9 = 72?",
+          "animation": "soft_shake"
+        }
+      }
+    },
+    "fallback_feedback": {
+      "message": "Quase! Pense na tabuada do 9: quanto vezes 9 dá 72?",
+      "animation": "soft_shake"
+    }
+  }
+}

@@ -1,14 +1,13 @@
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
+import { gradeAnswer, QUESTION_TYPES } from "../_shared/question-rules.js";
 
 type SubmittedAnswer = {
   question_id: string;
   option_id: string;
 };
 
-type AnswerKey = {
-  correct_option_id?: unknown;
-};
+type AnswerKey = Record<string, unknown>;
 
 function json(body: Record<string, unknown>, status = 200) {
   return Response.json(body, { status });
@@ -169,7 +168,7 @@ export default {
         !question ||
         (question.created_by && !linkedTeachers.has(question.created_by)) ||
         question.operation !== operation ||
-        question.question_type !== "multiple_choice"
+        !QUESTION_TYPES.includes(question.question_type)
       ) {
         return json(
           { error: "A partida contém uma questão inválida para essa operação." },
@@ -177,17 +176,17 @@ export default {
         );
       }
 
-      const content = question.content as { options?: unknown } | null;
-      const options = Array.isArray(content?.options) ? content.options : [];
+      // Confere só o formato da resposta (alternativa existente ou número digitado).
+      // O gabarito é consultado depois.
+      const formatOnly = gradeAnswer(
+        question,
+        { correct_option_id: "", check: { a: 1, b: 1, op: "*" } },
+        answer.option_id,
+      );
 
-      const optionExists = options.some((option) => {
-        if (!option || typeof option !== "object") return false;
-        return (option as { id?: unknown }).id === answer.option_id;
-      });
-
-      if (!optionExists) {
+      if (!formatOnly.ok) {
         return json(
-          { error: "Uma alternativa não pertence à questão informada." },
+          { error: "Uma resposta não combina com a questão informada." },
           400,
         );
       }
@@ -233,21 +232,32 @@ export default {
           400,
         );
       }
-      const key = keyByQuestionId.get(answer.question_id);
+      // Mesma correção do check-answer (question-rules.js).
+      const graded = gradeAnswer(
+        question,
+        keyByQuestionId.get(answer.question_id),
+        answer.option_id,
+      );
 
-      if (typeof key?.correct_option_id !== "string") {
-        console.error("Formato inválido no gabarito.");
-        return json({ error: "Os dados de uma questão estão incompletos." }, 500);
+      if (!graded.ok) {
+        if (graded.reason === "invalid_key") {
+          console.error("Formato inválido no gabarito.");
+          return json({ error: "Os dados de uma questão estão incompletos." }, 500);
+        }
+        return json(
+          { error: "Uma resposta não combina com a questão informada." },
+          400,
+        );
       }
 
-      const isCorrect = answer.option_id === key.correct_option_id;
-      if (isCorrect) correctAnswers++;
+      if (graded.correct) correctAnswers++;
 
       answerHistory.push({
         question_id: answer.question_id,
         position: index + 1,
-        option_id: answer.option_id,
-        is_correct: isCorrect,
+        // Alternativa escolhida ou, nas perguntas de digitar, o número digitado.
+        option_id: graded.answer,
+        is_correct: graded.correct,
         operation: question.operation,
         difficulty: question.difficulty,
       });

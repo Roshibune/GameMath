@@ -1,5 +1,8 @@
 import { supabase } from "../supabase";
-import type { Difficulty, Operation, PublicQuestion } from "./types";
+import type { Difficulty, Operation, PublicQuestion, QuestionType } from "./types";
+
+/** Tipos de resposta que a tela do jogo sabe mostrar (ver question-view.ts). */
+export const PLAYABLE_TYPES: QuestionType[] = ["multiple_choice", "numeric_input", "true_false"];
 
 /** A função submit-attempt exige exatamente 5 respostas por partida. */
 export const GAME_SIZE = 5;
@@ -45,7 +48,7 @@ export async function fetchGameQuestions(
     .select("id, operation, difficulty, question_type, prompt, content")
     .eq("operation", operation)
     .eq("is_active", true)
-    .eq("question_type", "multiple_choice");
+    .in("question_type", PLAYABLE_TYPES);
 
   if (error) {
     console.error("Erro ao buscar perguntas:", error);
