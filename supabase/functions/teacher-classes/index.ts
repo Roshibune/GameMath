@@ -119,6 +119,35 @@ export default {
 
     const body = payload as Body;
 
+    if (body.action === "unlink_student") {
+      const studentId =
+        typeof body.student_id === "string" ? body.student_id : "";
+
+      if (!studentId) {
+        return json({ error: "Aluno inválido." }, 400);
+      }
+
+      const { data: link, error } = await admin
+        .from("student_teacher_links")
+        .update({ unlinked_at: new Date().toISOString() })
+        .eq("teacher_id", teacherId)
+        .eq("student_id", studentId)
+        .is("unlinked_at", null)
+        .select("student_id")
+        .maybeSingle();
+
+      if (error) {
+        console.error("Erro ao desvincular aluno:", error);
+        return json({ error: "Não foi possível desvincular o aluno." }, 500);
+      }
+
+      if (!link) {
+        return json({ error: "Este aluno não está vinculado a você." }, 404);
+      }
+
+      return json({ ok: true, message: "Aluno desvinculado do professor." });
+    }
+
     if (body.action === "list") {
       const { data: classes, error: classesError } = await admin
         .from("teacher_classes")

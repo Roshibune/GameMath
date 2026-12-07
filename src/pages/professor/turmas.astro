@@ -339,7 +339,45 @@ import Layout from "../../layouts/Layout.astro";
         }
       });
 
+      const botaoDesvincular = document.createElement("button");
+      botaoDesvincular.type = "button";
+      botaoDesvincular.className = "botao-desvincular";
+      botaoDesvincular.textContent = "Desvincular";
+
+      botaoDesvincular.addEventListener("click", async () => {
+        const confirmado = window.confirm(
+          `Deseja desvincular ${aluno.nickname} de você? O histórico das partidas será preservado.`,
+        );
+
+        if (!confirmado) return;
+
+        botaoDesvincular.disabled = true;
+
+        try {
+          await chamarFuncao("unlink_student", {
+            student_id: aluno.id,
+          });
+        } catch (erro) {
+          mostrarMensagem(
+            "alunos-msg",
+            erro instanceof Error
+              ? erro.message
+              : "Não foi possível desvincular o aluno.",
+            true,
+          );
+          botaoDesvincular.disabled = false;
+          return;
+        }
+
+        await carregarDados();
+        mostrarMensagem(
+          "alunos-msg",
+          `${aluno.nickname} foi desvinculado do seu perfil.`,
+        );
+      });
+
       acao.appendChild(seletor);
+      acao.appendChild(botaoDesvincular);
       linha.append(nome, turmaAtual, acao);
       corpo.appendChild(linha);
     }
@@ -1238,5 +1276,30 @@ import Layout from "../../layouts/Layout.astro";
     .filtros select {
       width: 100%;
     }
+  }
+
+  .botao-desvincular {
+    border: 1px solid #d84a4a;
+    border-radius: 0.65rem;
+    padding: 0.55rem 0.8rem;
+    background: #fff1f1;
+    color: #9b2525;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .botao-desvincular:hover:not(:disabled) {
+    background: #ffe1e1;
+  }
+
+  .botao-desvincular:focus-visible {
+    outline: 3px solid #d84a4a;
+    outline-offset: 2px;
+  }
+
+  .botao-desvincular:disabled {
+    cursor: wait;
+    opacity: 0.65;
   }
 </style>
